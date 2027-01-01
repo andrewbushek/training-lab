@@ -6,8 +6,8 @@ from copy import deepcopy
 from datetime import date, timedelta
 
 from app.domain.athlete import SYNC
-from app.garmin.client import GarminPersonalApiError, PersonalApiClient, SyncStopped
-from app.garmin.fit import track_from_archive
+from app.garmin.client import GarminPersonalApiError, PersonalApiClient, SyncStopped, SyncStopReason
+from app.garmin.fit import Found, route_from
 from app.garmin.map import (
     ACTIVITY_MAPPING_VERSION, RECORDING_VERSION, WEATHER_VERSION, activity_patch, add_route, map_activity_summary, map_body_battery_report, map_details_track, map_fitness_age,
     map_hydration, map_splits, map_prediction, map_sleep_record, map_spo2, map_vo2, map_wellness, splits_from_details,
@@ -22,6 +22,7 @@ RECORDINGS_UNTIL_SECONDS = 60
 # later syncs, a couple of them each time, before the app settles for what it has.
 TRIES = 10
 RETRIES_PER_SYNC = 2
+REFUSALS = 3  # in one sync, before it stops asking for recordings: they may not be open to this key
 
 from app.garmin.weather import attach_weather as _attach_weather, weather_input, weather_is_current
 
@@ -108,6 +109,15 @@ def pull_window(client: PersonalApiClient, start: date, end: date, resume: dict 
         completed.add(name)
         checkpoint["completed"] = sorted(completed)
 
+    def second_look(garmin_id):
+        """Without a usable recording, Garmin's details may still have the route."""
+        try:
+            return map_details_track(client.get_activity_details(garmin_id, route=True))[0]
+        except SyncStopped:
+            raise
+        except GarminPersonalApiError:
+            return []
+
     fresh = not checkpoint["activitiesDone"]
     try:
         while not checkpoint["activitiesDone"]:
@@ -140,17 +150,6 @@ def pull_window(client: PersonalApiClient, start: date, end: date, resume: dict 
             a, b = first.isoformat(), last.isoformat()
             run(f"body-battery:{a}:{b}", lambda: client.get_body_battery(a, b), map_body_battery_report, pulled["wellness"], ("bodyBatteryDailyReportList", "reports", "items"), True)
             run(f"hydration:{a}:{b}", lambda: client.get_hydration(a, b), map_hydration, pulled["wellness"], ("hydration", "items"), True)
-        for path, name, mapper, target in (
-            (f"/metrics-service/metrics/maxmet/daily/{start.isoformat()}/{end.isoformat()}", "maxmet", map_vo2, pulled["vo2"]),
-            ("/metrics-service/metrics/racepredictions/latest", "racepredictions", map_prediction, pulled["predictions"]),
-        ):
-            run(name, lambda: client.get(path), mapper, target, ("metrics", "items", "allMetrics"), True)
-
-        for offset in range(min(7, (end - start).days + 1)):
-            day = (end - timedelta(days=offset)).isoformat()
-            run(f"spo2:{day}", lambda: client.get_spo2(day), map_spo2, pulled["wellness"], optional=True)
-            run(f"fitness-age:{day}", lambda: client.get_fitness_age(day), map_fitness_age, pulled["wellness"], optional=True)
-
         # Garmin's split and lap endpoints always return 404 on this connection,
         # so they are not called. The detail read gives the effort trace and
         # per-kilometre splits worked out from its samples. Spend the requests
@@ -171,9 +170,8 @@ def pull_window(client: PersonalApiClient, start: date, end: date, resume: dict 
                     activity["detailsChecked"] = True
                 _update(pulled["activities"], activity, "id")
                 payload = client.get_activity_details(garmin_id)
-                polyline, series = map_details_track(payload)
-                if polyline:
-                    activity["polyline"] = polyline
+                points, series = map_details_track(payload)
+                add_route(activity, points)
                 if series:
                     activity["series"] = series
                 native_laps = map_splits(payload) if isinstance(payload, dict) and payload.get("lapDTOs") else []
@@ -194,40 +192,48 @@ def pull_window(client: PersonalApiClient, start: date, end: date, resume: dict 
             row for row in sorted(everything.values(), key=lambda row: (row.get("date") or "", row.get("distanceMeters") or 0), reverse=True)
             if row.get("garminId") and (row.get("distanceMeters") or 0) > 0 and not row.get("polyline") and row.get("recordingRead") != RECORDING_VERSION
         ]
-        allowed = True
+        refused = 0
         for count, row in enumerate(_in_turn(needs_route, "recordingTries")[:RECORDING_READS_PER_SYNC]):
-            if not allowed or (count >= RECORDINGS_ANYWAY and client.budget.elapsed() > RECORDINGS_UNTIL_SECONDS):
+            if refused >= REFUSALS or (count >= RECORDINGS_ANYWAY and client.budget.elapsed() > RECORDINGS_UNTIL_SECONDS):
                 break
             activity = deepcopy(row)
-            tries = activity.get("recordingTries") or 0
+            garmin_id, tries = activity["garminId"], activity.get("recordingTries") or 0
 
             def recording():
-                nonlocal allowed
-                points, failed = None, None
+                nonlocal refused
+                outdoors, failed = activity.get("startLat") is not None, None
                 try:
-                    points = track_from_archive(client.get_recording(activity["garminId"]))
-                except SyncStopped:
+                    found = route_from(client.get_recording(garmin_id))
+                except SyncStopped as exc:
+                    if exc.reason is SyncStopReason.RATE_LIMITED:
+                        activity["recordingAnswer"] = "Garmin asked the app to slow down."
+                        _update(pulled["activities"], activity, "id")
                     raise
                 except GarminPersonalApiError as exc:
-                    if exc.status_code == 403:
-                        # Not open to this key. The rest of the sync must go on.
-                        allowed = False
-                        raise GarminPersonalApiError(str(exc), path=exc.path, stage=exc.stage) from None
-                    if exc.status_code != 404:
-                        failed = exc
-                    elif activity.get("startLat") is None:
-                        points = []  # typed in by hand, so there is no file
-                add_route(activity, points or [])
+                    failed = exc
+                    refused += exc.status_code in {401, 403}
+                    # A session typed in by hand, or done indoors, has no recording.
+                    found = Found([], f"Garmin answered with error {exc.status_code}." if exc.status_code else "Garmin didn’t answer in time.", exc.status_code == 404 and not outdoors)
+                points = found.points
+                if not points:
+                    # Kept before the next question, which may be the one that stops this sync.
+                    activity["recordingAnswer"] = found.reason
+                    _update(pulled["activities"], activity, "id")
+                    if outdoors:
+                        points = second_look(garmin_id)
+                add_route(activity, points)
                 activity["recordingTries"] = tries + 1
-                if points is not None or tries + 1 >= TRIES:
+                if points or found.final or tries + 1 >= TRIES:
                     activity["recordingRead"] = RECORDING_VERSION
                 if activity["id"] in activities:
                     activities[activity["id"]] = activity
                 _update(pulled["activities"], activity, "id")
-                if failed:
-                    raise failed
+                if failed and not found.final and not points:
+                    # Without its status: a refused recording must not end the whole sync.
+                    status = None if failed.status_code in {401, 403} else failed.status_code
+                    raise GarminPersonalApiError(str(failed), status_code=status, path=failed.path, stage=failed.stage)
 
-            run(f"activity-recording:{activity['garminId']}:{RECORDING_VERSION}.{tries}", recording, optional=True)
+            run(f"activity-recording:{garmin_id}:{RECORDING_VERSION}.{tries}", recording, optional=True)
         # Weather backfill has its own queue, not just the newest three
         # activities forever. Each call attempts at most three weather reads,
         # then preserves a checkpoint for the next user-triggered refresh.
@@ -250,6 +256,17 @@ def pull_window(client: PersonalApiClient, start: date, end: date, resume: dict 
                 finally:
                     _update(pulled["activities"], activity, "id")
             run(task, weather, optional=True)
+        # Last, because a sync that is cut short should have the newest sessions first.
+        for path, name, mapper, target in (
+            (f"/metrics-service/metrics/maxmet/daily/{start.isoformat()}/{end.isoformat()}", "maxmet", map_vo2, pulled["vo2"]),
+            ("/metrics-service/metrics/racepredictions/latest", "racepredictions", map_prediction, pulled["predictions"]),
+        ):
+            run(name, lambda: client.get(path), mapper, target, ("metrics", "items", "allMetrics"), True)
+
+        for offset in range(min(7, (end - start).days + 1)):
+            day = (end - timedelta(days=offset)).isoformat()
+            run(f"spo2:{day}", lambda: client.get_spo2(day), map_spo2, pulled["wellness"], optional=True)
+            run(f"fitness-age:{day}", lambda: client.get_fitness_age(day), map_fitness_age, pulled["wellness"], optional=True)
         remaining = sum(task not in completed for task, _ in weather_candidates)
         pulled["weatherRemaining"] = remaining
         if remaining:

@@ -309,7 +309,7 @@ def activity_view(snapshot: Snapshot, activity_id: str) -> dict | None:
             "effort": effort_of(enriched),
             "scene": activity_scene(enriched, snapshot.activities),
             "highlight": _highlight(enriched),
-            "routeState": _route_state(enriched, start),
+            "routeNote": _route_note(enriched, start),
             "weatherSentence": weather_sentence(
                 enriched.get("pacePerKmSeconds") if enriched.get("sport") == "running" else None,
                 enriched.get("adjPacePerKmSeconds"),
@@ -912,11 +912,14 @@ def _with_adjustment(activity: dict) -> dict:
     return copy
 
 
-def _route_state(activity: dict, start: tuple | None) -> str | None:
-    """Why a session outdoors shows no map: its route is still to come, or Garmin has none."""
+def _route_note(activity: dict, start: tuple | None) -> str | None:
+    """Why a session outdoors shows no map, with Garmin's last answer about it."""
     if activity.get("polyline") or not start or not activity.get("garminId") or not (activity.get("distanceMeters") or 0) > 0:
         return None
-    return "none" if activity.get("recordingRead") == RECORDING_VERSION else "waiting"
+    answer = activity.get("recordingAnswer")
+    if activity.get("recordingRead") == RECORDING_VERSION:
+        return f"No map. {answer or 'Garmin has no route for this session.'}"
+    return f"No map yet. {answer} The app asks again with the next syncs." if answer else "No map yet. It should come with one of the next syncs."
 
 
 def _highlight(activity: dict) -> str:

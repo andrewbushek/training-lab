@@ -12,7 +12,9 @@ Runs and races open on a photo of the area, and routes are drawn on their real s
 
 ## Where a route comes from
 
-Garmin's detail read can leave the route out, so a sync reads it from the original recording (`backend/app/garmin/fit.py` takes only the positions). Each sync reads up to eight, newest first, until every session has been read once. Garmin doesn't always answer, so the next syncs ask again for the ones that are missing, two of them each time and up to ten times per session. Until then the session's page says that its map is still to come. A run typed in by hand has no file and stays without a route. Firestore can't hold a list inside a list, so `store/firestore.py` stores the points as one flat list, `track`.
+Garmin's detail read leaves the route out, so a sync reads it from the original recording (`backend/app/garmin/fit.py` takes only the positions). Garmin hands back the file that was uploaded: mostly a zip with a FIT file from a watch, and sometimes a GPX or TCX file from another app. Each sync reads up to eight, newest first, until every session has been read once. This comes right after the day's own numbers, so a sync that is cut short has the newest sessions first. If a recording is no help, the sync asks Garmin's details for the route, with the number of points it wants. That second way hasn't been seen to work with a real account yet.
+
+Garmin doesn't always answer, so the next syncs ask again for the ones that are missing, two of them each time and up to ten times per session. Until then the session's page says what Garmin answered, for example "No map yet. Garmin answered with error 404." A run typed in by hand has no file and stays without a route. Firestore can't hold a list inside a list, so `store/firestore.py` stores the points as one flat list, `track`.
 
 ## Add a place and its photo
 

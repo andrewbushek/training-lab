@@ -11,7 +11,7 @@ import { putJson, useLab } from "@/lib/api";
 import { startPoint } from "@/lib/route-fit";
 import { catalog } from "@/lib/catalog";
 import sampleDetails from "@/data/activity-details.json";
-import { dayWithYear, feet, km, miles, mph, paceMi, signed } from "@/lib/format";
+import { dayWithYear, effectLabel, feet, km, miles, mph, paceMi, signed } from "@/lib/format";
 import { activitySport } from "@/lib/sport-style";
 import type { ActivityDetail, Meta } from "@/lib/types";
 
@@ -141,7 +141,7 @@ export function ActivityScreen({ id }: { id: string }) {
   const more: Fact[] = [];
   const form: Fact[] = [];
   if (activity.elevationGain != null) more.push({ label: "Climbing", value: feet(activity.elevationGain), unit: "ft" });
-  if (hasDistance && activity.trainingLoad) more.push({ label: "Load", value: String(Math.round(activity.trainingLoad)), hint: activity.trainingEffectLabel || undefined });
+  if (hasDistance && activity.trainingLoad) more.push({ label: "Load", value: String(Math.round(activity.trainingLoad)), hint: effectLabel(activity.trainingEffectLabel) });
   if (hasDistance && activity.calories) more.push({ label: "Calories", value: String(Math.round(activity.calories)) });
   if (activity.avgPower) more.push({ label: "Power", value: String(Math.round(activity.avgPower)), unit: "W", hint: activity.normPower ? `Normalized ${Math.round(activity.normPower)} W` : undefined });
   if (activity.cadence) form.push({ label: "Cadence", value: String(Math.round(activity.cadence)), unit: "steps/min" });
@@ -212,7 +212,7 @@ export function ActivityScreen({ id }: { id: string }) {
             ) : null}
             {running ? <RunRead id={id} activity={activity} live={source === "api"} onSaved={(next) => { loadedAtSave.current = loaded; setSaved(next); }} /> : null}
             {activity.highlight ? <p className="act-read">{activity.highlight}</p> : null}
-            {!hasRoute && activity.routeState ? <p className="act-read">{activity.routeState === "waiting" ? "The map is still to come. The app asks Garmin for this route again with every sync." : "No map, because Garmin has no route for this session."}</p> : null}
+            {!hasRoute && activity.routeNote ? <p className="act-read">{activity.routeNote}</p> : null}
             <div className="act-actions">
               <Link className="btn" href={coachAboutHref(activity)}><Mic />Talk to Coach about this {noun}</Link>
             </div>

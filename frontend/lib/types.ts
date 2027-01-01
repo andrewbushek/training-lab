@@ -229,8 +229,8 @@ export type ActivityDetail = ActivitySummary & {
   windKph?: number | null;
   humidityPct?: number | null;
   weatherSentence: string;
-  /** Why a session outdoors has no map: its route is still to come, or Garmin has none. */
-  routeState?: "waiting" | "none" | null;
+  /** Why a session outdoors has no map, with Garmin's last answer about it. */
+  routeNote?: string | null;
   zones: { estimated: boolean; note: string; shares: { zone: string; share: number }[] } | null;
   context: {
     sleepScore: number | null;

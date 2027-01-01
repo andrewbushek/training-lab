@@ -17,8 +17,8 @@ ACTIVITY_MAPPING_VERSION = 2
 # Official units, read as inert JSON schema from Garmin's public Swagger bundle:
 # https://developer.garmin.com/component---src-pages-gc-developer-program-personal-swagger-docs-js-715115a6210d45afc282.js
 WEATHER_VERSION = 2
-# How a route is read from the original recording. Raise it to ask again for every session that still has none.
-RECORDING_VERSION = 2
+# How a route is looked for. Raise it to ask again for every session that still has none.
+RECORDING_VERSION = 3
 WEATHER_FIELDS = ("tempC", "humidityPct", "dewPointC", "windKph", "precipitationMm", "conditions", "adjPacePerKmSeconds")
 CANONICAL_UNIT_FIELDS = ("distanceMeters", "durationSeconds", "pacePerKmSeconds", "elevationGain", "strideLengthM")
 
@@ -246,24 +246,21 @@ def map_splits(payload) -> list[dict]:
     return rows
 
 
-def map_details_track(payload) -> tuple[list[list[float]], list[dict]]:
-    """Return a local-meter polyline and a decimated HR/pace series."""
+def map_details_track(payload) -> tuple[list[tuple[float, float]], list[dict]]:
+    """The route's points, if the details have them, and a decimated HR/pace series."""
     if not isinstance(payload, dict):
         return [], []
     points = []
     geo = payload.get("geoPolylineDTO") or payload.get("geoPolyline") or {}
     raw_points = geo.get("polyline") if isinstance(geo, dict) else None
-    if isinstance(raw_points, list):
-        for point in raw_points:
-            if isinstance(point, dict) and point.get("lat") is not None and point.get("lon") is not None:
-                points.append((float(point["lat"]), float(point["lon"])))
-            elif isinstance(point, (list, tuple)) and len(point) >= 2:
-                points.append((float(point[0]), float(point[1])))
+    for point in raw_points if isinstance(raw_points, list) else []:
+        pair = (point.get("lat"), point.get("lon")) if isinstance(point, dict) else tuple(point[:2]) if isinstance(point, (list, tuple)) else ()
+        if len(pair) == 2 and None not in (pair := tuple(map(_num, pair))):
+            points.append(pair)
     series = _series_from_metrics(payload)
     if not points and series:
         points = [(row["lat"], row["lon"]) for row in series if row.get("lat") is not None and row.get("lon") is not None]
-    polyline = _to_local_meters(_decimate_pairs(points, 180))
-    return polyline, _decimate_series(series, 240)
+    return points, _decimate_series(series, 240)
 
 
 def add_route(activity: dict, points: list[tuple[float, float]]) -> None:

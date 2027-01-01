@@ -93,6 +93,14 @@ export function liters(ml?: number | null): string {
   return (ml / 1000).toFixed(1);
 }
 
+const EFFECTS: Record<string, string> = { aerobic_base: "Base", lactate_threshold: "Threshold", vo2max: "VO2 max", anaerobic_capacity: "Anaerobic" };
+/** What a session trained, from Garmin's own label: "AEROBIC_BASE" is "Base". */
+export function effectLabel(label?: string | null): string | undefined {
+  const key = (label || "").toLowerCase();
+  if (!key || key === "unknown") return undefined;
+  return EFFECTS[key] || key[0].toUpperCase() + key.slice(1).replaceAll("_", " ");
+}
+
 export function sportLabel(sport: string): string {
   if (["strength_training", "strength", "weight_training"].includes(sport)) return "Lifting";
   if (sport === "running") return "Running";

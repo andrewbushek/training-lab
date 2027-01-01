@@ -31,13 +31,17 @@ def test_a_note_about_a_run_stays_off_the_surf_of_the_same_day():
     assert shown["highlight"] == "" and page("hard-run", hard, surf)["highlight"].startswith("Heart rate 186 at ")
 
 
-@pytest.mark.parametrize("more, state", [
-    ({}, "waiting"), ({"recordingTries": 3}, "waiting"), ({"recordingRead": True}, "waiting"),
-    ({"recordingRead": RECORDING_VERSION}, "none"),
+@pytest.mark.parametrize("more, note", [
+    ({}, "No map yet. It should come with one of the next syncs."),
+    # Settled by an earlier version, which knew fewer ways to find a route.
+    ({"recordingRead": RECORDING_VERSION - 1, "recordingTries": 1}, "No map yet. It should come with one of the next syncs."),
+    ({"recordingTries": 3, "recordingAnswer": "Garmin answered with error 404."}, "No map yet. Garmin answered with error 404. The app asks again with the next syncs."),
+    ({"recordingRead": RECORDING_VERSION, "recordingAnswer": "Garmin’s recording of it has no route."}, "No map. Garmin’s recording of it has no route."),
+    ({"recordingRead": RECORDING_VERSION}, "No map. Garmin has no route for this session."),
     ({"polyline": [[0, 0], [9, 9]]}, None), ({"startLat": None, "startLon": None}, None), ({"garminId": None}, None), ({"distanceMeters": 0}, None),
 ])
-def test_a_session_outdoors_says_why_it_has_no_map(more, state):
-    assert page("surf", session("surf", "other", **more))["routeState"] == state
+def test_a_session_outdoors_says_why_it_has_no_map(more, note):
+    assert page("surf", session("surf", "other", **more))["routeNote"] == note
 
 
 def test_the_weather_is_one_plain_sentence():

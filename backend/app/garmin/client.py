@@ -270,7 +270,7 @@ class PersonalApiClient:
         token = self.ensure_token()
         url = API_ROOT + path
         try:
-            response = self._request("GET", url, params=params, headers={"Authorization": f"Bearer {token.access_token}"} | ({"Accept": "application/zip, application/octet-stream"} if raw else {}))
+            response = self._request("GET", url, params=params, headers={"Authorization": f"Bearer {token.access_token}"} | ({"Accept": "application/zip, application/x-zip-compressed, application/octet-stream, */*;q=0.5"} if raw else {}))
         except httpx.HTTPError as exc:
             raise GarminPersonalApiError("Garmin data request failed before a response.", path=path, stage=GarminFailureStage.DATA_READ) from None
         if response.status_code == 401 and retry_auth and self._key_for_refresh:
@@ -306,11 +306,12 @@ class PersonalApiClient:
     def get_activity_splits(self, activity_id: int):
         return self.get(f"/activity-service/activity/{activity_id}/splits")
 
-    def get_activity_details(self, activity_id: int):
-        return self.get(f"/activity-service/activity/{activity_id}/details")
+    def get_activity_details(self, activity_id: int, route: bool = False):
+        """Samples along the way, without the route. With `route`, ask for it too by saying how many points to send."""
+        return self.get(f"/activity-service/activity/{activity_id}/details", {"maxChartSize": 100, "maxPolylineSize": 4000} if route else None)
 
     def get_recording(self, activity_id: int) -> bytes:
-        """The original file from the watch, zipped."""
+        """The file that was uploaded, mostly a zip. Garmin refuses a request that doesn't accept its kind."""
         return self.get(f"/download-service/files/activity/{activity_id}", raw=True)
 
     def get_sleep_summaries(self, start_date: str, end_date: str):

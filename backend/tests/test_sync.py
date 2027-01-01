@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from app import main
 from app.garmin.client import TOKEN_URL, BearerToken, PersonalApiClient, SyncBudget, SyncStopped, SyncStopReason, key_fingerprint, retry_after_seconds
+from app.garmin.fit import Found
 from app.garmin.map import RECORDING_VERSION
 from app.garmin.sync import TRIES, empty_pull, pull_window
 from app.store.firestore import FirestoreStore, _with_route
@@ -186,6 +187,9 @@ def test_core_first_daily_endpoints_recent_seven_and_only_six_enriched():
         assert len([path for path in calls if "fitnessage/v2" in path]) == 7
         first_detail = min(calls.index(path) for path in details)
         assert all(index < first_detail for index, path in enumerate(calls) if "dailySleepSummaries" in path or "dailysummaries" in path or "/hrv/daily/" in path)
+        # A sync that is cut short has the newest sessions before the numbers nobody waits for.
+        last_route = max(index for index, path in enumerate(calls) if "/download-service/" in path)
+        assert all(index > last_route for index, path in enumerate(calls) if any(name in path for name in ("spo2", "fitnessage", "maxmet", "racepredictions")))
         assert all(row["sport"] == "running" and row["distanceMeters"] == 10000 for row in pulled["activities"])
         assert api.request_count <= 80
     finally:
@@ -197,7 +201,7 @@ def recorded(identifier, day=DAY, **more):
 
 
 def test_routes_come_from_the_original_recordings_newest_first(monkeypatch):
-    monkeypatch.setattr("app.garmin.sync.track_from_archive", lambda archive: [(-38.0, -57.5), (-38.001, -57.5)] if archive == b"zip" else [])
+    monkeypatch.setattr("app.garmin.sync.route_from", lambda file: Found([(-48.0, -123.5), (-48.001, -123.5)] if file == b"zip" else []))
     asked = []
 
     def handler(request):
@@ -217,7 +221,7 @@ def test_routes_come_from_the_original_recordings_newest_first(monkeypatch):
         http.close()
     assert asked == [1, 5, 6, 7, 8, 9, 10, 11] and not pulled["partial"] and pulled["coreRead"]
     rows = {row["id"]: row for row in pulled["activities"]}
-    assert rows["1"]["polyline"] == [[0.0, 0.0], [0.0, -111.3]] and rows["1"]["routeStart"] == [-38.0, -57.5]
+    assert rows["1"]["polyline"] == [[0.0, 0.0], [0.0, -111.3]] and rows["1"]["routeStart"] == [-48.0, -123.5]
     # Garmin's own start point is left alone: weather and forecasts go by it.
     assert "startLat" not in rows["1"]
     assert set(rows) == {"1", "5", "6", "7", "8", "9", "10", "11"} and all(row["recordingRead"] for row in rows.values())
@@ -247,9 +251,9 @@ def test_routes_only_take_the_time_that_is_left_and_the_longest_run_of_a_day_goe
 
 
 @pytest.mark.parametrize("status, asked_for, read, noted_ok", [
-    (404, 3, {"1", "2", "3"}, True),  # typed in by hand: nothing to fetch, now or later
-    (403, 1, set(), False),  # not open to this key: one question per sync, and the sync goes on
-    (500, 3, set(), False),  # try again next time
+    (404, 5, {"1", "2", "3", "4", "5"}, True),  # typed in by hand: nothing to fetch, now or later
+    (401, 3, set(), False), (403, 3, set(), False),  # not open to this key: three questions per sync, and the sync goes on
+    (500, 5, set(), False),  # try again next time
 ])
 def test_a_recording_that_cannot_be_read_never_stops_the_sync(status, asked_for, read, noted_ok):
     asked = []
@@ -262,13 +266,62 @@ def test_a_recording_that_cannot_be_read_never_stops_the_sync(status, asked_for,
 
     api, http = api_for(handler)
     try:
-        pulled = pull_window(api, DAY, DAY, existing_activities=[recorded(2, DAY - timedelta(days=1)), recorded(3, DAY - timedelta(days=2))])
+        pulled = pull_window(api, DAY, DAY, existing_activities=[recorded(index, DAY - timedelta(days=index)) for index in range(2, 6)])
     finally:
         http.close()
     assert len(asked) == asked_for and not pulled["partial"]
     assert {row["id"] for row in pulled["activities"] if row.get("recordingRead")} == read
     assert not any("polyline" in row for row in pulled["activities"])
     assert {note["ok"] for note in pulled["endpointNotes"] if note["name"] == "activity-recording"} == {noted_ok}
+
+
+@pytest.mark.parametrize("answer, said, again", [
+    (lambda: httpx.Response(404), "Garmin answered with error 404.", True),
+    (lambda: httpx.Response(403), "Garmin answered with error 403.", True),
+    (lambda: httpx.Response(500), "Garmin answered with error 500.", True),
+    (lambda: (_ for _ in ()).throw(httpx.ReadTimeout("slow")), "Garmin didn’t answer in time.", True),
+    (lambda: httpx.Response(200, content=b""), "Garmin sent an empty file.", True),
+    (lambda: httpx.Response(200, content=b"<gpx></gpx>"), "Garmin’s recording of it has no route.", False),
+])
+@pytest.mark.parametrize("known_to_details", [True, False])
+def test_without_a_usable_recording_the_route_comes_from_the_details_or_the_reason_is_kept(answer, said, again, known_to_details):
+    """Two surfs had GPS but no map, and nothing in the app said why."""
+    points = [{"lat": -48.0, "lon": -123.5}, {"lat": None, "lon": None}, {"lat": -48.001, "lon": -123.5}] if known_to_details else []
+
+    def handler(request):
+        if "/download-service/" in request.url.path:
+            assert "*/*" in request.headers["Accept"]
+            return answer()
+        if request.url.path.endswith("/9/details"):
+            # Like Garmin, this leaves the route out of a plain question.
+            return httpx.Response(200, json={"geoPolylineDTO": {"polyline": points if "maxPolylineSize" in request.url.params else []}})
+        return default_response(request)
+
+    api, http = api_for(handler)
+    try:
+        pulled = pull_window(api, DAY, DAY, existing_activities=[recorded(9, DAY, sport="other", startLat=-48.0, startLon=-123.5)])
+    finally:
+        http.close()
+    surf = next(row for row in pulled["activities"] if row["id"] == "9")
+    assert not pulled["partial"] and surf["recordingTries"] == 1
+    if known_to_details:
+        assert surf["polyline"] == [[0.0, 0.0], [0.0, -111.3]] and surf["routeStart"] == [-48.0, -123.5] and surf["recordingRead"] == RECORDING_VERSION
+    else:
+        assert "polyline" not in surf and surf["recordingAnswer"] == said and (surf.get("recordingRead") == RECORDING_VERSION) != again
+
+
+def test_a_session_says_so_when_garmin_asked_the_app_to_slow_down_and_it_is_next_again():
+    def handler(request):
+        return httpx.Response(429, headers={"Retry-After": "120"}) if "/download-service/" in request.url.path else default_response(request)
+
+    api, http = api_for(handler)
+    try:
+        pulled = pull_window(api, DAY, DAY, existing_activities=[recorded(9, DAY, distanceMeters=20000, startLat=-48.0, startLon=-123.5)])
+    finally:
+        http.close()
+    row = next(row for row in pulled["activities"] if row["id"] == "9")
+    assert row["recordingAnswer"] == "Garmin asked the app to slow down." and not row.get("recordingTries")
+    assert pulled["partial"] and pulled["warnings"] == ["rate_limited"] and not any("activity-recording:9" in task for task in pulled["checkpoint"]["completed"])
 
 
 def sync_again(handler, pulled, known, reads):
@@ -287,18 +340,20 @@ def sync_again(handler, pulled, known, reads):
 @pytest.mark.parametrize("kind, field, limit", [("/download-service/", "polyline", 8), ("/details", "series", 6)])
 def test_an_unanswered_question_is_asked_again_and_never_holds_up_the_rest(monkeypatch, kind, field, limit):
     """One missed answer used to lose a session's map for good."""
-    monkeypatch.setattr("app.garmin.sync.track_from_archive", lambda archive: [(-38.0, -57.5), (-38.001, -57.5)])
+    monkeypatch.setattr("app.garmin.sync.route_from", lambda file: Found([(-48.0, -123.5), (-48.001, -123.5)]))
     answers, reads = iter([503, 503, 200]), []
     samples = {"metricDescriptors": [{"key": "directHeartRate", "metricsIndex": 0}], "activityDetailMetrics": [{"metrics": [150]}] * 30}
 
     def handler(request):
         if kind not in request.url.path:
             return httpx.Response(404) if "/download-service/" in request.url.path or "/details" in request.url.path else default_response(request)
+        if "maxPolylineSize" in request.url.params:
+            return httpx.Response(404)
         identifier = int(request.url.path.replace("/details", "").rsplit("/", 1)[1])
         reads.append(identifier)
         return httpx.Response(next(answers) if identifier == 99 else 200, json=samples)
 
-    known = {row["id"]: row for row in [recorded(99, startLat=-38.0, startLon=-57.5), *(recorded(index, DAY, startLat=-38.0, startLon=-57.5) for index in range(10, 30))]}
+    known = {row["id"]: row for row in [recorded(99, startLat=-48.0, startLon=-123.5), *(recorded(index, DAY, startLat=-48.0, startLon=-123.5) for index in range(10, 30))]}
     # What a sync from before this fix left behind: a step marked as finished, without its result.
     pulled = {"activities": [], "checkpoint": {"completed": ["activity-recording:99", "activity-details:99"]}}
     for turn in range(3):
@@ -318,7 +373,7 @@ def test_the_app_settles_for_no_route_after_ten_tries():
             return httpx.Response(404)
         return default_response(request)
 
-    known, pulled, asked = {"99": recorded(99, startLat=-38.0, startLon=-57.5, detailsChecked=True, recordingRead=True)}, None, 0
+    known, pulled, asked = {"99": recorded(99, startLat=-48.0, startLon=-123.5, detailsChecked=True, recordingRead=True)}, None, 0
     for _ in range(13):
         pulled = sync_again(handler, pulled, known, reads)
         asked += len([path for path in reads if path.endswith("/99")])

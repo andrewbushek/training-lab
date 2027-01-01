@@ -181,7 +181,7 @@ def test_saved_courses_hold_only_heights_and_stay_within_bounds():
     ok = {"distanceKm": 10, "heightsM": [1.0] * 50}
     assert SettingsPatch.model_validate({"races": [{**race, "course": ok}]}).model_dump(exclude_unset=True, mode="json")["races"][0]["course"] == ok
     for bad in ({"heightsM": [1.0] * 19}, {"heightsM": [1.0] * 401}, {"heightsM": [float("nan")] * 30}, {"heightsM": [99999.0] * 30},
-                {"startLat": -34.6}, {"distanceKm": 0}):
+                {"startLat": -48.0}, {"distanceKm": 0}):
         with pytest.raises(ValidationError):
             SettingsPatch.model_validate({"races": [{**race, "course": {**ok, **bad}}]})
 

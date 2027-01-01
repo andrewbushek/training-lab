@@ -13,7 +13,7 @@ function load(file, extra = {}) {
 }
 const { fitRoute, startPoint } = load('route-fit.ts');
 const map = load('street-map.ts');
-const LANDMARK = { lat: -34.6037, lon: -58.3816 }; // A public monument.
+const LANDMARK = { lat: 48.8584, lon: 2.2945 }; // The Eiffel Tower.
 
 // A tiny map square, written the way the service writes them.
 const zigzag = (value) => (value << 1) ^ (value >> 31);

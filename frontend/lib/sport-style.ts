@@ -3,7 +3,8 @@ import { sportLabel } from './format';
 type Sport = { sport: string; typeKey?: string | null };
 export function activitySport(activity: Sport): string {
   const key = activity.sport === 'other' && activity.typeKey ? activity.typeKey : activity.sport;
-  return ['strength', 'strength_training', 'weight_training'].includes(key) ? 'strength' : key;
+  // Garmin numbers its newer water sports: surfing_v2 is surfing.
+  return ['strength', 'strength_training', 'weight_training'].includes(key) ? 'strength' : key.replace(/_v\d+$/, '');
 }
 export function sportColor(key: string): string {
   const family = ['strength', 'strength_training', 'weight_training'].includes(key) ? 'strength' : key;
