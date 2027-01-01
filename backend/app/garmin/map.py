@@ -17,6 +17,8 @@ ACTIVITY_MAPPING_VERSION = 2
 # Official units, read as inert JSON schema from Garmin's public Swagger bundle:
 # https://developer.garmin.com/component---src-pages-gc-developer-program-personal-swagger-docs-js-715115a6210d45afc282.js
 WEATHER_VERSION = 2
+# How a route is read from the original recording. Raise it to ask again for every session that still has none.
+RECORDING_VERSION = 2
 WEATHER_FIELDS = ("tempC", "humidityPct", "dewPointC", "windKph", "precipitationMm", "conditions", "adjPacePerKmSeconds")
 CANONICAL_UNIT_FIELDS = ("distanceMeters", "durationSeconds", "pacePerKmSeconds", "elevationGain", "strideLengthM")
 

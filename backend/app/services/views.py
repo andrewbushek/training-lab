@@ -20,6 +20,7 @@ from app.domain.plan_preferences import PlanPreferences
 from app.domain.readiness import battery_peak, day_read, describe as describe_read, week_read
 from app.domain.splits import splits_from_series
 from app.domain.weather import adjust_pace, weather_sentence
+from app.garmin.map import RECORDING_VERSION
 from app.garmin.weather import weather_is_current, weather_input
 from app.services.secrets import secret_status
 from app.services.forecast import forecast
@@ -297,7 +298,8 @@ def activity_view(snapshot: Snapshot, activity_id: str) -> dict | None:
                 (other["pacePerKmSeconds"] - enriched["pacePerKmSeconds"]) * 1.609344
             )
         similar.append(summary)
-    flags = [flag for flag in prep["flags"] if flag.get("activityId") == activity_id or flag["date"] == enriched["date"]]
+    # Only what is about this session. The day's other notes are on Today, Load and Recovery.
+    flags = [flag for flag in prep["flags"] if flag.get("activityId") == activity_id]
     return {
         "meta": meta(snapshot),
         "activity": {
@@ -307,8 +309,9 @@ def activity_view(snapshot: Snapshot, activity_id: str) -> dict | None:
             "effort": effort_of(enriched),
             "scene": activity_scene(enriched, snapshot.activities),
             "highlight": _highlight(enriched),
+            "routeState": _route_state(enriched, start),
             "weatherSentence": weather_sentence(
-                enriched.get("pacePerKmSeconds"),
+                enriched.get("pacePerKmSeconds") if enriched.get("sport") == "running" else None,
                 enriched.get("adjPacePerKmSeconds"),
                 enriched.get("tempC"),
                 enriched.get("dewPointC"),
@@ -909,6 +912,13 @@ def _with_adjustment(activity: dict) -> dict:
     return copy
 
 
+def _route_state(activity: dict, start: tuple | None) -> str | None:
+    """Why a session outdoors shows no map: its route is still to come, or Garmin has none."""
+    if activity.get("polyline") or not start or not activity.get("garminId") or not (activity.get("distanceMeters") or 0) > 0:
+        return None
+    return "none" if activity.get("recordingRead") == RECORDING_VERSION else "waiting"
+
+
 def _highlight(activity: dict) -> str:
     reps = [rep for rep in activity.get("reps") or [] if rep.get("kind") == "work" and rep.get("pacePerKmSeconds")]
     if reps:
@@ -932,7 +942,7 @@ def _highlight(activity: dict) -> str:
     if activity.get("sport") == "cycling" and activity.get("avgPower"):
         norm = activity.get("normPower") or activity["avgPower"]
         return f"Average {int(activity['avgPower'])} W, normalized {int(norm)} W."
-    if activity.get("avgHr") and activity.get("pacePerKmSeconds"):
+    if activity.get("sport") == "running" and activity.get("avgHr") and activity.get("pacePerKmSeconds"):
         return f"Heart rate {int(activity['avgHr'])} at {fmt_pace_mi(activity['pacePerKmSeconds'])} /mi."
     return ""
 

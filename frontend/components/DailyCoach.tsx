@@ -148,32 +148,36 @@ export function TodayCall({ today, now, dateLabel }: { today: TodayResponse; now
   const savedAmount = parseFloat(planned);
   const delta = Number((Number(amount) - savedAmount).toFixed(1));
   const effort = session ? sessionEffort(session) : lighter ? "easy" : sessionEffort(original);
+  const when =
+    timed && weather?.temperatureC != null ? (
+      <>
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
+          <path d="M15 13.1V5a3 3 0 0 0-6 0v8.1a5 5 0 1 0 6 0ZM12 10v7" />
+          <circle cx="12" cy="17" r="1" />
+        </svg>
+        {Math.round(weather.temperatureC)}°C at {start}
+      </>
+    ) : meters ? (
+      "Start time open"
+    ) : (
+      today.phase.name
+    );
   return (
     <article className="dc-brief" aria-label="Today’s run">
-      <PlacePicture photo={today.trainingScene?.photo} />
+      <PlacePicture photo={today.trainingScene?.photo} note={when} />
       <div className="dc-scene">
         <div className="dc-date">
           <time dateTime={today.date}>{dateLabel}</time>
-          {timed && weather?.temperatureC != null ? (
-            <span>
-              <svg
-                aria-hidden="true"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M15 13.1V5a3 3 0 0 0-6 0v8.1a5 5 0 1 0 6 0ZM12 10v7" />
-                <circle cx="12" cy="17" r="1" />
-              </svg>
-              {Math.round(weather.temperatureC)}°C at {start}
-            </span>
-          ) : (
-            <span>{meters ? "Start time open" : today.phase.name}</span>
-          )}
+          <span>{when}</span>
         </div>
         <div className="dc-instrument" data-effort={effort}>
           <div className="fg-run" data-long={name.length > 16 || amount.length > 4 || undefined}>

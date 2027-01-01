@@ -18,14 +18,17 @@ NO_POSITION = 0x7FFFFFFF
 MOST_BYTES = 40_000_000
 
 
-def track_from_archive(archive: bytes) -> list[tuple[float, float]]:
-    """The route in a zipped recording, or nothing when it has none or can't be read."""
+def track_from_archive(archive: bytes) -> list[tuple[float, float]] | None:
+    """The route in a zipped recording: empty when it holds no positions, None when it can't be read."""
     try:
         with zipfile.ZipFile(io.BytesIO(archive)) as files:
             recording = next((file for file in files.infolist() if file.filename.lower().endswith(".fit")), None)
-            return track(files.read(recording)) if recording and recording.file_size <= MOST_BYTES else []
+            if not recording or recording.file_size > MOST_BYTES:
+                return []
+            fit = files.read(recording)
+            return track(fit) if fit[8:12] == b".FIT" else None
     except (zipfile.BadZipFile, zlib.error, struct.error, IndexError, KeyError, ValueError, EOFError, NotImplementedError, RuntimeError):
-        return []
+        return None
 
 
 def track(fit: bytes) -> list[tuple[float, float]]:

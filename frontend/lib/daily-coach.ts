@@ -29,10 +29,10 @@ export function evidence(today: TodayResponse, now: Date) {
         ? ""
         : sync.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " · ") + clock(sync)
     : "no verified sync";
-  const partial =
-    meta.lastSync?.progress?.coreComplete === false ||
-    meta.lastSync?.partial ||
-    meta.lastSync?.endpoints?.some((e) => !e.ok);
+  // Sleep, daily numbers and sessions come first in a sync. Extras after them, such as old
+  // weather and routes, can take many syncs and say nothing about last night.
+  const progress = meta.lastSync?.progress;
+  const partial = progress ? progress.coreComplete === false : meta.lastSync?.partial;
   const stale =
     !valid ||
     syncedLabel(meta.lastSyncAt, now.getTime()).stale ||

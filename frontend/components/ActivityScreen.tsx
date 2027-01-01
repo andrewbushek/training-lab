@@ -212,6 +212,7 @@ export function ActivityScreen({ id }: { id: string }) {
             ) : null}
             {running ? <RunRead id={id} activity={activity} live={source === "api"} onSaved={(next) => { loadedAtSave.current = loaded; setSaved(next); }} /> : null}
             {activity.highlight ? <p className="act-read">{activity.highlight}</p> : null}
+            {!hasRoute && activity.routeState ? <p className="act-read">{activity.routeState === "waiting" ? "The map is still to come. The app asks Garmin for this route again with every sync." : "No map, because Garmin has no route for this session."}</p> : null}
             <div className="act-actions">
               <Link className="btn" href={coachAboutHref(activity)}><Mic />Talk to Coach about this {noun}</Link>
             </div>

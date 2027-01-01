@@ -93,7 +93,7 @@ def test_wrong_or_missing_hour_preserves_cache_without_claiming_match(body):
         assert item["tempC"] == 31 and item["humidityPct"] == 81
         shown = _with_adjustment(item)
         assert shown["tempC"] is None and shown["adjPacePerKmSeconds"] is None
-        assert "unavailable" in weather_sentence(300, None, None, None, lookup=shown["weatherLookup"])
+        assert "No weather" in weather_sentence(300, None, None, None, lookup=shown["weatherLookup"])
     finally: http.close()
 
 def test_success_preserves_previous_value_and_clears_missing_old_fields(tmp_path):

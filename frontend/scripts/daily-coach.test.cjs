@@ -73,13 +73,26 @@ test("matches the header's three-hour sync boundary even on the same day", () =>
   assert.equal(evidence(today, now).stale, false);
   assert.equal(evidence(today, new Date(now.getTime() + 1)).stale, true);
 });
+test("old weather or a missing route still loading says nothing about last night's sleep", () => {
+  for (const lastSync of [
+    { partial: true, warnings: ["weather_backfill"], progress: { coreComplete: true } },
+    { partial: true, warnings: ["rate_limited"], progress: { coreComplete: true }, endpoints: [{ name: "activity-recording", ok: false }] },
+    { partial: false, endpoints: [{ name: "spo2", ok: false }] },
+  ]) {
+    const { today } = setup();
+    today.meta.lastSync = lastSync;
+    const result = callFor(today, now);
+    assert.equal(result.info.hasSleep, true);
+    assert.match(result.info.label, /^Synced · Garmin/);
+    assert.doesNotMatch(result.reason, /missing/);
+  }
+});
 test("a stale sleep signal never overrides the dated plan", () => {
   for (const change of [
     (t) => (t.meta.lastSyncAt = null),
     (t) => (t.meta.lastSyncAt = new Date(2026, 11, 7, 23, 45).toISOString()),
     (t) => (t.meta.lastSyncAt = new Date(2026, 11, 8, 9).toISOString()),
     (t) => (t.meta.lastSync = { partial: true }),
-    (t) => (t.meta.lastSync = { endpoints: [{ ok: false }] }),
     (t) => (t.meta.lastSync = { progress: { coreComplete: false } }),
     (t) => (t.meta.clientSnapshot = { failed: true }),
     (t) => (t.meta.clientSnapshot = { refreshing: true }),

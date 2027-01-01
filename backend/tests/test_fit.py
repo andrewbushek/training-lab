@@ -59,7 +59,9 @@ def test_short_messages_watch_app_fields_and_missing_positions_are_read_past():
 def test_a_file_that_is_missing_or_damaged_is_only_a_run_without_a_route():
     good = recording(layout(0, [(0, 4, 0x85), (1, 4, 0x85)]), *(b"\x00" + position(*point) for point in HERE))
     near(track_from_archive(zipped(good)), HERE)
-    assert track_from_archive(b"") == track_from_archive(b"not a zip") == track_from_archive(zipped(good, "notes.txt")) == track_from_archive(zipped(b"")) == []
+    # Nothing useful came back, so it's worth asking again. A file without a recording in it is an answer.
+    assert all(track_from_archive(answer) is None for answer in (b"", b"not a zip", zipped(b""), zipped(good[:5]), zipped(good)[:60]))
+    assert track_from_archive(zipped(good, "notes.txt")) == [] == track_from_archive(zipped(recording(layout(0, [(3, 1, 2)]), b"\x00\x50")))
     chance = random.Random(1)
     for cut in range(len(good)):
         track_from_archive(zipped(good[:cut]))

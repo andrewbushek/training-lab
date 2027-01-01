@@ -59,38 +59,20 @@ def conditions_label(temp_c: float | None, dew_c: float | None, precip_mm: float
 
 
 def weather_sentence(pace: float | None, adjusted: float | None, temp_c: float | None, dew_c: float | None, weather: dict | None = None, lookup: dict | None = None) -> str:
-    status = (lookup or {}).get("status")
+    """What it was like when the session started, and for a run, what that cost. `pace` is only given for runs."""
     if temp_c is None:
-        messages = {
-            "missing-location": "Run-time weather unavailable: Garmin did not provide valid activity GPS. No location was assumed.",
-            "missing-time": "Run-time weather unavailable: Garmin did not provide an unambiguous start time. No time or timezone was assumed.",
-            "future-start": "Run-time weather unavailable: the Garmin start is in the future.",
-            "legacy": "Run-time weather is awaiting a refresh. The earlier fixed-time estimate is not used for pace adjustment.",
-        }
-        return messages.get(status, "Run-time weather unavailable. No heat-adjusted pace is estimated.")
-    provenance = ""
-    if weather and weather.get("sampledAtUtc"):
-        provenance = f"Open-Meteo hourly estimate at the activity GPS for {weather['sampledAtUtc']} (UTC hour containing the start). "
-
-    if pace is None:
-        return provenance + f"{temp_c:.0f} C. No pace to adjust."
-    temp_bit = f"{temp_c:.0f} C" if temp_c is not None else "unknown temperature"
-    dew_bit = f"dew point {dew_c:.0f} C" if dew_c is not None else "no dew point"
-    factor = weather_factor(temp_c, dew_c)
-    if factor <= 1.005 or adjusted is None:
-        qualifier = "No heat penalty from the available conditions." if dew_c is None else "Under the heat and humidity thresholds."
-        return provenance + f"{temp_bit}, {dew_bit}. {qualifier} Adjusted pace matches the watch."
+        return {
+            "missing-location": "No weather here, because Garmin didn’t say where this started.",
+            "missing-time": "No weather here, because Garmin didn’t say exactly when this started.",
+            "future-start": "No weather here, because Garmin’s start time is still ahead.",
+        }.get((lookup or {}).get("status"), "No weather for this session yet.")
     from app.domain.format import fmt_pace_mi
 
-    gap = sec_gap_mi(pace, adjusted)
-    return (
-        provenance + f"{temp_bit}, {dew_bit}. Heat or humidity penalty is on. "
-        f"Watch pace {fmt_pace_mi(pace)} /mi, adjusted {fmt_pace_mi(adjusted)} /mi ({gap})."
-    )
-
-
-def sec_gap_mi(raw: float, adjusted: float) -> str:
-    delta = round((raw - adjusted) * 1.609344)
-    if delta == 0:
-        return "no change"
-    return f"{delta} sec/mi of penalty removed"
+    air = "" if dew_c is None else " and humid" if dew_c > TRAINING["dewPointHumidThreshold"] else " and dry" if dew_c < 10 else ""
+    sentence = f"{temp_c:.0f}°C{air} when you started."
+    seconds = round((pace - adjusted) * 1.609344) if pace is not None and adjusted is not None and weather_factor(temp_c, dew_c) > 1.005 else 0
+    if seconds > 0:
+        sentence += f" That cost you about {seconds} seconds a mile: your {fmt_pace_mi(pace)} is worth about {fmt_pace_mi(adjusted)} in cool air."
+    elif pace is not None:
+        sentence += " Not enough to slow you down."
+    return sentence + (" It’s Open-Meteo’s estimate for that hour." if (weather or {}).get("sampledAtUtc") else "")

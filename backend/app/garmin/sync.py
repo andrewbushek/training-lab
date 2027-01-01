@@ -9,7 +9,7 @@ from app.domain.athlete import SYNC
 from app.garmin.client import GarminPersonalApiError, PersonalApiClient, SyncStopped
 from app.garmin.fit import track_from_archive
 from app.garmin.map import (
-    ACTIVITY_MAPPING_VERSION, WEATHER_VERSION, activity_patch, add_route, map_activity_summary, map_body_battery_report, map_details_track, map_fitness_age,
+    ACTIVITY_MAPPING_VERSION, RECORDING_VERSION, WEATHER_VERSION, activity_patch, add_route, map_activity_summary, map_body_battery_report, map_details_track, map_fitness_age,
     map_hydration, map_splits, map_prediction, map_sleep_record, map_spo2, map_vo2, map_wellness, splits_from_details,
 )
 
@@ -18,6 +18,10 @@ DETAIL_READS_PER_SYNC = 6
 RECORDING_READS_PER_SYNC = 8
 RECORDINGS_ANYWAY = 3
 RECORDINGS_UNTIL_SECONDS = 60
+# Garmin doesn't always answer. A session's details and its route are asked for again on
+# later syncs, a couple of them each time, before the app settles for what it has.
+TRIES = 10
+RETRIES_PER_SYNC = 2
 
 from app.garmin.weather import attach_weather as _attach_weather, weather_input, weather_is_current
 
@@ -62,6 +66,12 @@ def _update(rows: list[dict], row: dict, key: str = "date") -> None:
         rows.append(clean)
     else:
         existing.update(clean)
+
+
+def _in_turn(rows: list[dict], tries: str) -> list[dict]:
+    """New ones first, except for a few that went unanswered: none is lost, and none holds up the rest."""
+    again, new = [row for row in rows if row.get(tries)], [row for row in rows if not row.get(tries)]
+    return [*again[:RETRIES_PER_SYNC], *new, *again[RETRIES_PER_SYNC:]]
 
 
 def _chunks(start: date, end: date):
@@ -151,10 +161,15 @@ def pull_window(client: PersonalApiClient, start: date, end: date, resume: dict 
             row for row in sorted(activities.values(), key=lambda row: (row.get("date", ""), row["id"]), reverse=True)
             if row.get("garminId") and not row.get("series") and not row.get("detailsChecked") and (row.get("distanceMeters") or 0) > 0
         ]
-        for activity in needs_details[:DETAIL_READS_PER_SYNC]:
-            garmin_id = activity["garminId"]
+        for activity in _in_turn(needs_details, "detailsTries")[:DETAIL_READS_PER_SYNC]:
+            garmin_id, tries = activity["garminId"], activity.get("detailsTries") or 0
 
             def details():
+                # Counted first, so an unanswered question is remembered.
+                activity["detailsTries"] = tries + 1
+                if tries + 1 >= TRIES:
+                    activity["detailsChecked"] = True
+                _update(pulled["activities"], activity, "id")
                 payload = client.get_activity_details(garmin_id)
                 polyline, series = map_details_track(payload)
                 if polyline:
@@ -170,40 +185,49 @@ def pull_window(client: PersonalApiClient, start: date, end: date, resume: dict 
                 activity["detailsChecked"] = True
                 _update(pulled["activities"], activity, "id")
 
-            run(f"activity-details:{garmin_id}", details, optional=True)
+            run(f"activity-details:{garmin_id}:{tries}", details, optional=True)
         # The route is in the original recording, which the detail read may leave
         # out. Newest day first, its longest session before its warm-up, and a few
         # older ones each time until all are read.
         everything = {**{str(row["id"]): row for row in existing_activities or []}, **activities}
         needs_route = [
             row for row in sorted(everything.values(), key=lambda row: (row.get("date") or "", row.get("distanceMeters") or 0), reverse=True)
-            if row.get("garminId") and (row.get("distanceMeters") or 0) > 0 and not row.get("polyline") and not row.get("recordingRead")
+            if row.get("garminId") and (row.get("distanceMeters") or 0) > 0 and not row.get("polyline") and row.get("recordingRead") != RECORDING_VERSION
         ]
         allowed = True
-        for count, row in enumerate(needs_route[:RECORDING_READS_PER_SYNC]):
+        for count, row in enumerate(_in_turn(needs_route, "recordingTries")[:RECORDING_READS_PER_SYNC]):
             if not allowed or (count >= RECORDINGS_ANYWAY and client.budget.elapsed() > RECORDINGS_UNTIL_SECONDS):
                 break
             activity = deepcopy(row)
+            tries = activity.get("recordingTries") or 0
 
             def recording():
                 nonlocal allowed
+                points, failed = None, None
                 try:
-                    archive = client.get_recording(activity["garminId"])
+                    points = track_from_archive(client.get_recording(activity["garminId"]))
+                except SyncStopped:
+                    raise
                 except GarminPersonalApiError as exc:
                     if exc.status_code == 403:
                         # Not open to this key. The rest of the sync must go on.
                         allowed = False
                         raise GarminPersonalApiError(str(exc), path=exc.path, stage=exc.stage) from None
                     if exc.status_code != 404:
-                        raise
-                    archive = b""  # typed in by hand, so there is no file
-                add_route(activity, track_from_archive(archive))
-                activity["recordingRead"] = True
+                        failed = exc
+                    elif activity.get("startLat") is None:
+                        points = []  # typed in by hand, so there is no file
+                add_route(activity, points or [])
+                activity["recordingTries"] = tries + 1
+                if points is not None or tries + 1 >= TRIES:
+                    activity["recordingRead"] = RECORDING_VERSION
                 if activity["id"] in activities:
                     activities[activity["id"]] = activity
                 _update(pulled["activities"], activity, "id")
+                if failed:
+                    raise failed
 
-            run(f"activity-recording:{activity['garminId']}", recording, optional=True)
+            run(f"activity-recording:{activity['garminId']}:{RECORDING_VERSION}.{tries}", recording, optional=True)
         # Weather backfill has its own queue, not just the newest three
         # activities forever. Each call attempts at most three weather reads,
         # then preserves a checkpoint for the next user-triggered refresh.

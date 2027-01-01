@@ -132,11 +132,9 @@
   .top-note::before { content: "·"; margin: 0 6px; }
   .top[data-title] .header-more { grid-area: 1 / 4 / 3 / 5; }
   /* The day is in the header now. The page's own heading stays for screen readers. */
-  #app .page :is(.today-top.in-header, .dc-date time) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* The start time or the weather sits on the photo. */
-  #app .page .dc-brief:has(> .run-picture) { position: relative; }
-  #app .page .dc-brief:has(> .run-picture) .dc-date { position: absolute; z-index: 2; inset: 0 0 auto; align-items: flex-end; justify-content: flex-end; aspect-ratio: 300 / 100; padding: 0 18px 11px; pointer-events: none; }
-  #app .page .dc-brief:has(> .run-picture) .dc-date :is(span, svg) { color: var(--on-photo); }
+  #app .page :is(.today-top.in-header, .dc-date time, .run-picture + .dc-scene .dc-date) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The start time or the weather sits on the photo, across from the place's name. */
+  #app .page .run-note { display: flex; }
 }
 #app .header-more { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
 #app .nav a { display: flex; align-items: center; min-height: 44px; padding-block: 0; border-radius: 999px; }

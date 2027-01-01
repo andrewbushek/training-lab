@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, FormEvent } from "react";
+import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { useNearScreen } from "@/components/RouteShape";
 import { StreetMap } from "@/components/StreetMap";
 import { usePhoto } from "@/lib/photos";
@@ -56,8 +56,11 @@ function path(line: [number, number][]) {
   return line.map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 }
 
-/** Today's place across the top of a card, for a day whose run hasn't happened yet. */
-export function PlacePicture({ photo }: { photo: AreaPhoto | null | undefined }) {
+/** Today's place across the top of a card, for a day whose run hasn't happened yet. On a phone the note, when to go, sits in its other corner. */
+export function PlacePicture({ photo, note }: { photo: AreaPhoto | null | undefined; note?: ReactNode }) {
   const src = usePhoto(photo);
-  return photo && src !== null ? <div className="run-picture" data-band="" style={focus(photo) as CSSProperties}><Place photo={photo} src={src} /></div> : null;
+  return photo && src !== null ? <div className="run-picture" data-band="" style={focus(photo) as CSSProperties}>
+    <Place photo={photo} src={src} />
+    {note ? <p className="run-note" aria-hidden="true">{note}</p> : null}
+  </div> : null;
 }
