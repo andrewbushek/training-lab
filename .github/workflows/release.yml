@@ -1,0 +1,126 @@
+# The Release button: on GitHub, Actions, Release, Run workflow. docs/DEPLOY.md explains it.
+# It only ever starts by hand. Google trusts this exact file on main and nothing else
+# (deploy/setup_release.py), so there is no key to store, and moving or renaming the
+# file switches the button off.
+name: Release
+run-name: ${{ inputs.what }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to do
+        type: choice
+        required: true
+        # An accidental press changes nothing. The iPhone app may also keep Run grey until
+        # the choice is changed.
+        default: Only check, change nothing
+        options:
+          - Put the latest version live
+          - Go back to the version before
+          - Only check, change nothing
+
+permissions: {}
+
+# One at a time, and never cut one off to start another.
+concurrency:
+  group: release
+
+env:
+  NEW_VERSION: ${{ inputs.what == 'Put the latest version live' }}
+
+jobs:
+  test:
+    name: Run every test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Is the button ready?
+        env:
+          SETTINGS: ${{ vars.RELEASE_SETTINGS }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Only the main branch goes live. Choose main and run it again."; exit 1; }
+          [ -n "$SETTINGS" ] || { echo "::error::The button isn't connected to Google yet. Run deploy/setup_release.py once on your computer."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The API
+        if: env.NEW_VERSION == 'true'
+        working-directory: backend
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install --quiet --requirement requirements.txt
+          PYTHONPATH=. "$RUNNER_TEMP/python/bin/python" -m pytest -q
+          "$RUNNER_TEMP/python/bin/python" ../deploy/generate_gateway.py --check
+      - name: The website
+        if: env.NEW_VERSION == 'true'
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npx tsc --noEmit
+      - name: Coach
+        if: env.NEW_VERSION == 'true'
+        working-directory: coach
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
+  release:
+    name: ${{ inputs.what }}
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write # lets this job prove to Google which file and branch it is
+    defaults:
+      run:
+        working-directory: .
+    env:
+      RELEASE_SETTINGS: ${{ vars.RELEASE_SETTINGS }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Other people's code (npm and pip packages) runs only in containers, and only
+      # before this job signs in to Google.
+      - name: Build Coach and the API, and start each once
+        if: env.NEW_VERSION == 'true'
+        run: |
+          docker build --quiet --tag training-lab-coach coach
+          docker build --quiet --tag training-lab-api .
+          docker run --detach --rm --name coach --publish 127.0.0.1:8081:8080 training-lab-coach
+          docker run --detach --rm --name api --publish 127.0.0.1:8082:8080 training-lab-api
+          for page in 8081/health 8082/api/health 8082/api/today; do
+            curl --silent --show-error --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors "http://127.0.0.1:$page"
+          done
+          docker stop --time 5 coach api
+      - name: Build the website
+        if: env.NEW_VERSION == 'true'
+        env:
+          NEXT_PUBLIC_API_BASE: ${{ fromJSON(vars.RELEASE_SETTINGS).gatewayAddress }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ fromJSON(vars.RELEASE_SETTINGS).webApiKey }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ fromJSON(vars.RELEASE_SETTINGS).authDomain }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ fromJSON(vars.RELEASE_SETTINGS).project }}
+        run: >-
+          docker run --rm --volume "$PWD/frontend:/website" --workdir /website
+          --env NEXT_PUBLIC_API_BASE --env NEXT_PUBLIC_FIREBASE_API_KEY
+          --env NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN --env NEXT_PUBLIC_FIREBASE_PROJECT_ID
+          node:22-bookworm-slim sh -c "npm ci && npm run build"
+
+      - name: Sign in to Google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ fromJSON(vars.RELEASE_SETTINGS).provider }}
+          service_account: ${{ fromJSON(vars.RELEASE_SETTINGS).account }}
+      - name: ${{ inputs.what }}
+        env:
+          STEP: ${{ fromJSON('{"Put the latest version live":"go","Go back to the version before":"back","Only check, change nothing":"check"}')[inputs.what] }}
+        run: exec python3 deploy/release.py "$STEP"
+      - name: Put the old version back if that didn't finish
+        if: failure() || cancelled()
+        run: python3 deploy/release.py undo

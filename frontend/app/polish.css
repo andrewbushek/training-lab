@@ -1,0 +1,72 @@
+/* Small alignment and spacing fixes found on a real phone. See docs/DESIGN.md. */
+
+/* ── Plan: the three disclosures read as one kind of row ──────────────────
+   Same pattern as `.trends > summary` in lab.css: heading text left, a blue
+   Show/Hide on the right, no browser triangle. Each summary holds one text run. */
+.planning > :is(.plan-basis, .plan-edit-disclosure),
+.planning > .training-fuel-ideas > details { margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.planning > :is(.plan-basis, .plan-edit-disclosure) > summary,
+.planning > .training-fuel-ideas > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; margin: 0; padding: 0;
+  font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.2; color: var(--ink);
+  list-style: none; cursor: pointer;
+}
+.planning > :is(.plan-basis, .plan-edit-disclosure) > summary::-webkit-details-marker,
+.planning > .training-fuel-ideas > details > summary::-webkit-details-marker { display: none; }
+.planning > :is(.plan-basis, .plan-edit-disclosure) > summary::after,
+.planning > .training-fuel-ideas > details > summary::after {
+  content: "Show"; flex: none; font-family: var(--sans); font-weight: 500; font-size: 15px; color: var(--brand);
+}
+.planning > :is(.plan-basis, .plan-edit-disclosure)[open] > summary::after,
+.planning > .training-fuel-ideas > details[open] > summary::after { content: "Hide"; }
+.planning > :is(.plan-basis, .plan-edit-disclosure)[open],
+.planning > .training-fuel-ideas > details[open] { padding-bottom: 20px; }
+
+/* "Why this week": a hairline under it too, so the note below sits in its own band. */
+.planning > .plan-basis { border-bottom: 1px solid var(--line); }
+.planning > .plan-basis > p { margin: 0 0 10px; color: var(--muted); font-size: 15px; max-width: 66ch; }
+.planning > .plan-basis > p:empty { display: none; }
+.planning > .plan-basis > p:last-child { margin-bottom: 0; }
+
+/* The two disclosures at the foot stack as one list: no gap between them,
+   closed off by a hairline underneath. */
+.planning > .plan-edit-disclosure + .training-fuel-ideas { margin-top: -20px; }
+.planning > .training-fuel-ideas { border-bottom: 1px solid var(--line); }
+
+/* "Upcoming sessions are suggestions…" note and its button: even spacing. */
+.planning > .plan-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; }
+.planning > .plan-review > * { min-width: 0; margin: 0; }
+.planning > .plan-review > p { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 66ch; }
+.planning > .plan-review > .btn-ghost { min-height: 44px; padding: 0 18px; font-size: 15px; }
+
+/* ── Plan: day cards. The effort stripe sits inside the card, inset from the
+   rounded edge, instead of poking out of it like a bracket. ───────────── */
+.planning .schedule-day::before { top: 16px; bottom: 16px; left: 10px; width: 4px; border-radius: 999px; }
+.planning .schedule-day > summary { padding-left: 24px; }
+/* An open card keeps the stripe beside its title row. Stretched down the whole
+   card it read as a second border next to today's ring. */
+.planning .schedule-day[open]::before { bottom: auto; height: 40px; }
+/* Today's ring is drawn inside the card. An outside ring was cut off by the
+   edge of the scrolling page on phones. */
+.planning .schedule-day.is-today, :root[data-theme="light"] .planning .schedule-day.is-today { box-shadow: inset 0 0 0 1px var(--brand); }
+@media (max-width: 430px) { .planning .schedule-day .schedule-details { padding-left: 24px; } }
+
+/* ── Plan: Coach's Sunday review. Flat text, then the proposed week as plain
+   rows between hairlines so it does not read as a second set of day cards. ── */
+.week-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.week-review > * { min-width: 0; margin: 0; }
+.week-review-grade { color: var(--muted); font-size: 15px; }
+.week-review-grade strong { color: var(--ink); font-weight: 500; }
+.week-review-text { max-width: 66ch; line-height: 1.5; }
+.week-review .week-review-proposal { margin: 6px 0 0; padding: 16px 0 0; border-bottom: 1px solid var(--line); }
+.week-review-proposal > h3 { font-size: 18px; line-height: 1.25; }
+.planning .week-review .schedule-day::before { top: 14px; bottom: 14px; left: 0; border-radius: 0 4px 4px 0; }
+.planning .week-review .schedule-day[open]::before { bottom: auto; height: 32px; }
+.planning .week-review .schedule-day > summary { padding-left: 14px; }
+.planning .week-review .schedule-day .schedule-details { padding-left: 14px; }
+.planning .week-review .schedule-day.is-today, :root[data-theme="light"] .planning .week-review .schedule-day.is-today { box-shadow: none; }
+.week-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.week-review-actions > * { min-width: 0; }
+.week-review-actions > a { display: inline-block; padding: 12px 0; color: var(--brand); font-size: 15px; font-weight: 500; line-height: 20px; }
+.week-review-saved { color: var(--muted); font-size: 15px; }

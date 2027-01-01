@@ -1,0 +1,38 @@
+# Keys and settings
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.p12
+*_token.json
+*_credentials.json
+*service-account*.json
+
+# Your data
+backend/data/*
+!backend/data/.gitkeep
+*.private.json
+*.fit
+*.gpx
+*.db
+*.sqlite
+
+# Made by tools
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/.cache/
+node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+.firebase/
+.firebaserc
+firebase-debug.log*
+deploy/gateway.generated.json
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,414 @@
+/*
+ * The clean look. Loaded last; this file decides how the app looks.
+ *
+ * A soft grey page, white rounded cards, pill controls and quiet type. Cards are
+ * separated by the page showing between them, not by outlines or rules. Black
+ * does the acting; color appears only where it means effort or a sport.
+ *
+ * Its own touch: figures set large use the condensed face of a race number, and
+ * a countdown is a race bib (see scenery.css, with photos and street maps).
+ *
+ * Rules start with #app, the frame in Shell.tsx, so they always win over the
+ * older layers whatever those layers do. Change the look here.
+ */
+:root,
+:root[data-theme="light"] {
+  --bg: #f3f3f3;
+  --bg-2: #e9e9e9;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --ink: #111111;
+  --paper: var(--ink);
+  --muted: #606063;
+  --faint: #66666a;
+  --line: #ececec;
+  --line-strong: #cfcfd1;
+  --control-line: #85858a;
+  --brand: #111111;
+  --on-brand: #ffffff;
+  --brand-wash: #efefef;
+  --signal: #b8392c;
+  --change-bg: #fbeeec;
+  --easy: #2f7d4f;
+  --long: #6448c0;
+  --hard: #c03f31;
+  --strength: #93590c;
+  --rest: #6d6d72;
+  --amber: #93590c;
+  --danger: #b3261e;
+  --focus: #1f63c6;
+  --mist: var(--surface-2);
+  --sky: var(--surface);
+  --chart-area: rgba(100, 72, 192, 0.1);
+  --chart-band: rgba(47, 125, 79, 0.1);
+  --sport-running: var(--long);
+  --sport-cycling: var(--easy);
+  --sport-swimming: #2f73c0;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  /* For the one thing that floats over the page: the phone's tabs. */
+  --float-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
+  /* The chosen segment sits above its track in both themes. */
+  --segment: #ffffff;
+  /* The road down the middle of the logo. */
+  --logo-line: #ff6a55;
+}
+:root[data-theme="dark"] {
+  --bg: #0f0f10;
+  --bg-2: #29292c;
+  --surface: #1b1b1d;
+  --surface-2: #232326;
+  --ink: #f5f5f5;
+  --paper: var(--ink);
+  --muted: #adadb2;
+  --faint: #a0a0a6;
+  --line: #2b2b2e;
+  --line-strong: #47474c;
+  --control-line: #7d7d84;
+  --brand: #f5f5f5;
+  --on-brand: #111111;
+  --brand-wash: #29292c;
+  --signal: #ff9485;
+  --change-bg: #3a2422;
+  --easy: #6fcf97;
+  --long: #b3a0f5;
+  --hard: #ff8f80;
+  --strength: #e8b365;
+  --rest: #a0a0a6;
+  --amber: #e8b365;
+  --danger: #ffa79d;
+  --focus: #8ab8ff;
+  --chart-area: rgba(179, 160, 245, 0.14);
+  --chart-band: rgba(111, 207, 151, 0.12);
+  --sport-swimming: #82b7f2;
+  --card-shadow: none;
+  --float-shadow: 0 0 0 1px var(--line), 0 6px 20px rgba(0, 0, 0, 0.4);
+  --segment: #505056;
+  --logo-line: #e0432f;
+}
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  /* The phone's own font on iPhone; DM Sans, already bundled, elsewhere. */
+  --sans: -apple-system, BlinkMacSystemFont, "DM Sans", system-ui, sans-serif;
+  --display: var(--sans);
+  /* Race-number figures. Only for numbers set large; rows and sentences use --sans. */
+  --bib: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --radius-card: 26px;
+  --radius-tile: 22px;
+  --radius-btn: 999px;
+}
+
+/* Type: one family, medium weights, no shouting. */
+#app :is(h1, h2, h3) { font-family: var(--sans); font-weight: 600; letter-spacing: -0.02em; }
+#app .page h1 { font-size: 1.75rem; line-height: 1.15; }
+#app .page h2 { font-size: 1.2rem; line-height: 1.25; }
+#app .page h3 { font-size: 1.0625rem; line-height: 1.3; }
+#app .page .num { font-family: var(--sans); font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+#app .page summary { font-family: var(--sans); font-weight: 500; letter-spacing: -0.01em; }
+#app .section-head, #app .log-week-head { align-items: baseline; padding-inline: 4px; }
+#app .section-head a, #app .week-head a { font: 500 0.9375rem/1.3 var(--sans); letter-spacing: 0; color: var(--muted); }
+
+/* Large figures: the condensed face of a race number. */
+#app .page :is(.hero-figure .num, .dc-figure, .week-total .num, .act-figure .num, .act-headline .num, .act-facts dd strong, .vital strong, .tile .num, .schedule-figure .num, .balance-term .num, .night-figure .num, .race-set .num, .goal-row-body .num) {
+  font-family: var(--bib); font-weight: 700; letter-spacing: -0.005em; font-variant-numeric: tabular-nums;
+}
+
+/* Frame: the header belongs to the page, and the phone's tabs are one white pill resting on it. */
+#app .top { background: var(--bg); border: 0; }
+#app .mark { min-height: 44px; }
+#app .mark-name { font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; }
+/* On a phone, a page can put its name in the header with the last sync under it, so its first card starts higher. */
+.top-title, .top-note { display: none; }
+@media (max-width: 760px) {
+  #app .top[data-title] { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; padding-block-end: 6px; }
+  #app .top[data-title] :is(.nav, .mark-name) { display: none; }
+  .top[data-title] .head-actions { display: contents; }
+  .top[data-title] .mark { grid-area: 1 / 1 / 3 / 2; }
+  .top-title { display: block; grid-area: 1 / 2 / 2 / 4; align-self: end; margin: 0; overflow: hidden; color: var(--ink); font-size: 1.25rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap; }
+  #app .top[data-title] .status-dot { position: relative; grid-area: 2 / 2 / 3 / 3; align-self: start; min-height: 0; padding: 0; font-size: 0.8125rem; line-height: 1.35; }
+  /* The words are small, so the target reaches past them. */
+  .top[data-title] button.status-dot::after { content: ""; position: absolute; inset: -14px -10px -10px; }
+  .top-note { display: block; grid-area: 2 / 3 / 3 / 4; align-self: start; margin-left: -12px; overflow: hidden; color: var(--muted); font-size: 0.8125rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+  .top-note::before { content: "·"; margin: 0 6px; }
+  .top[data-title] .header-more { grid-area: 1 / 4 / 3 / 5; }
+  /* The day is in the header now. The page's own heading stays for screen readers. */
+  #app .page :is(.today-top.in-header, .dc-date time) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The start time or the weather sits on the photo. */
+  #app .page .dc-brief:has(> .run-picture) { position: relative; }
+  #app .page .dc-brief:has(> .run-picture) .dc-date { position: absolute; z-index: 2; inset: 0 0 auto; align-items: flex-end; justify-content: flex-end; aspect-ratio: 300 / 100; padding: 0 18px 11px; pointer-events: none; }
+  #app .page .dc-brief:has(> .run-picture) .dc-date :is(span, svg) { color: var(--on-photo); }
+}
+#app .header-more { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
+#app .nav a { display: flex; align-items: center; min-height: 44px; padding-block: 0; border-radius: 999px; }
+#app .nav a.active { background: var(--surface); }
+/* In line with the cards at the sides, and clear of the iPhone's home line below. */
+#app .tabbar {
+  align-items: stretch; padding: 4px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--float-shadow);
+  margin: 0 max(var(--gutter), env(safe-area-inset-right)) max(10px, calc(env(safe-area-inset-bottom) - 12px)) max(var(--gutter), env(safe-area-inset-left));
+}
+/* The page fades out before it reaches the pill, so no card is sliced in half. */
+#app .tabbar::before { content: ""; position: absolute; inset: auto -64px 100%; height: 28px; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
+#app .tabbar a { flex: 1 1 0; min-width: 0; min-height: 54px; padding: 0; gap: 2px; border-radius: 999px; background: none; box-shadow: none; color: var(--muted); font: 500 0.8125rem/1.2 var(--sans); letter-spacing: -0.02em; }
+#app .tabbar a.active { background: var(--brand-wash); color: var(--ink); font-weight: 600; }
+#app .tabbar a .nav-icon { width: 24px; height: 24px; margin: 0; padding: 0; border-radius: 0; background: none; color: inherit; }
+@media (max-width: 760px) {
+  #app .page:not(:has(.coach-screen)) { padding-bottom: 36px; scroll-padding-bottom: 32px; }
+  /* Coach's message box already sits right above the pill, and the chat fills only
+     what the notes over it leave, so its last line is never half behind the pill. */
+  #app:has(.coach-screen) .tabbar::before { display: none; }
+  #app .page:has(.coach-screen) { display: flex; flex-direction: column; }
+  #app .page:has(.coach-screen) > * { flex: none; }
+  #app .page > .coach-screen { flex: 1 0 auto; min-height: 0; }
+}
+
+/* Controls: everything you press is a pill. */
+#app :is(.btn, .btn-ghost, .dc-workout summary) { border-radius: 999px; font-family: var(--sans); font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; }
+#app :is(.btn-ghost, .btn.secondary, .dc-workout summary) { border: 1px solid transparent; background: var(--bg-2); color: var(--ink); }
+#app .btn-ghost[aria-pressed="true"] { border-color: var(--ink); background: var(--surface); box-shadow: none; }
+#app .btn-white { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+#app .round-btn { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); }
+#app :is(.seg, .chart-range, .training-navigation, .plan-week-switch) { gap: 0; border: 0; border-radius: 999px; padding: 4px; background: var(--bg-2); }
+#app :is(.seg button, .chart-range button, .training-navigation a, .plan-week-switch button) { min-height: 44px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: var(--muted); font-weight: 500; }
+#app :is(.seg button.on, .chart-range button[aria-pressed="true"], .training-navigation a[aria-current="page"], .plan-week-switch button[aria-pressed="true"]) { background: var(--segment); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+#app .seg button span { margin-left: 5px; color: var(--muted); font-weight: 400; }
+#app .seg button.on span { color: color-mix(in srgb, var(--ink) 80%, var(--segment)); }
+#app .log-chip { border: 0; background: var(--surface); }
+#app .log-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+#app .page :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) { border-color: transparent; border-radius: 16px; background-color: var(--surface); }
+#app .page :is(.card, .settings-section, .health-composer, .fold-group) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) { background-color: var(--surface-2); }
+#app .page :is(input, select, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* Cards: white, rounded, no outline. The heading sits inside. */
+#app .page :is(.hero, .vital, .tile, .card, .insight-card, .strength-offer, .dc-brief, .week-glance, .season, .settings-section, .goal-scale, .chart-card.fig, .act-summary, .act-chart, .act-section, .act-facts.is-strip, .composer-box, .energy-hero, .lift-week) {
+  border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow);
+}
+#app .page :is(.dc-brief, .week-glance, .season, .settings-section, .goal-scale, .chart-card.fig, .act-summary, .act-section, .act-facts.is-strip, .energy-hero, .lift-week) { margin-inline: 0; padding: 20px 18px; }
+#app .page .hero::before, #app .act .act-summary::before { display: none; }
+#app .page .hero h2 { font-size: 1.5rem; }
+#app .page .hero-figure .num { font-size: clamp(76px, 23vw, 116px); line-height: 0.95; }
+/* What was done, under its picture: the distance with the pace and heart rate beside it. */
+#app .page .hero:has(.hero-result) { gap: 10px; }
+#app .page .hero-done + h2 { font-size: 1.25rem; }
+.hero-result { display: flex; align-items: flex-end; gap: 22px; margin: 2px 0; }
+#app .page .hero-result .num { font-size: clamp(60px, 17.5vw, 88px); line-height: 0.86; }
+#app .page .hero-result .hero-pace { padding-bottom: 1px; line-height: 1.3; }
+.hero-result .hero-pace span { display: block; }
+.hero-result ~ .hero-actions > * { flex: 1 1 auto; padding-inline: 14px; }
+#app .page .hero-weather { border: 0; border-radius: 18px; background: var(--surface-2); }
+
+/* Lists: one white card, hairlines only between rows, starting where the text starts. */
+#app .page :is(.race-rows, .week-schedule, .note-list, .fold-group) { display: grid; gap: 0; margin: 10px 0 0; padding: 4px 18px; border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); }
+#app .page :is(.race-row, .schedule-day, .note-item, .fold-group > *, .flag) { position: relative; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#app .page :is(.race-row + .race-row, .note-item + .note-item, .fold-group > * + *, .flag + .flag, .log-card + .log-card)::before, #app .page .schedule-day + .schedule-day::after { content: ""; position: absolute; inset: 0 var(--rule-to, 0px) auto var(--rule-from, 0px); height: 1px; background: var(--line); }
+#app .page .flag { padding: 15px 18px; background: var(--surface); --rule-from: 18px; --rule-to: 18px; }
+#app .page .flag:not(.flag + .flag) { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
+#app .page .flag:not(:has(+ .flag)) { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }
+#app .page .flag strong { font-weight: 600; }
+#app .page .flag p { margin-top: 3px; font-size: 0.9375rem; line-height: 1.45; }
+
+/* Today. */
+#app .page .today { gap: 14px 20px; }
+#app .page .today .vitals { display: grid; gap: 10px; border: 0; }
+#app .page .today .vital { padding: 16px 18px; }
+#app .page .today .vital strong { font-size: 2.5rem; line-height: 1.05; }
+#app .page .today .section-head { margin: 14px 0 0; }
+#app .page .stats strong { font: 600 1rem/1.3 var(--sans); letter-spacing: -0.02em; }
+#app .page .stats { gap: 2px 12px; }
+#app .page .trends { margin-top: 4px; padding: 0 18px; border: 0; border-radius: var(--radius-card); background: var(--surface); }
+#app .page .trends > summary { min-height: 56px; }
+
+#app .page .dc-scene { padding-top: 0; }
+#app .page .dc-date { padding-bottom: 6px; border-bottom: 0; }
+#app .page .dc-date time { font-weight: 600; }
+#app .page .dc-brief h1 { font-size: clamp(1.4rem, 7cqw, 2rem); font-weight: 600; letter-spacing: -0.025em; }
+#app .page .dc-figure { font-size: min(24cqw, 6.4rem); line-height: 0.92; }
+#app .page .fg-run[data-long] .dc-figure { font-size: min(22cqw, 6rem); }
+#app .page .dc-figure span { font: 500 0.24em/1 var(--sans); letter-spacing: 0; }
+#app .dc-rail { height: 8px; border-radius: 99px; background: var(--bg-2); }
+#app .dc-rail > div { border-radius: 99px; background: var(--effort, var(--ink)); }
+#app .dc-rail > div::after, #app .dc-scale span::before { display: none; }
+#app .dc-scale span { font: 400 0.8125rem/1 var(--sans); }
+#app .dc-facts { padding: 14px 16px; border: 0; border-radius: 18px; background: var(--surface-2); }
+#app .dc-facts strong { font-weight: 600; }
+#app .page .dc-delta { font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; }
+#app .dc-note strong { color: var(--ink); font-weight: 600; }
+#app .dc-links > .btn { justify-content: center; }
+#app .dc-workout[open] > div { padding-left: 0; border-inline-start: 0; }
+#app :is(.dc-facts span, .dc-label, .dc-summary > div > span, .fg-switch strong, .dc-next) { font: 400 0.8125rem/1.35 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
+
+/* The week: rounded bars on a clear baseline. */
+#app .fg-line::before { border-block-start: 0; }
+#app .fg-line button { border-radius: 14px; font-weight: 500; }
+#app .fg-line button b { font: 600 0.875rem/1.3 var(--sans); letter-spacing: -0.02em; }
+#app .fg-line button i { border-radius: 6px 6px 2px 2px; }
+#app .effort-key i { border-radius: 99px; }
+#app .fg-detail { border-radius: 16px; }
+
+/* Plan. */
+#app .page .week-total .num { font-size: 3.5rem; line-height: 0.95; }
+#app .week-progress, #app .week-progress i { border-radius: 99px; }
+#app .page .week-schedule { margin-top: 0; padding: 6px 10px; }
+#app .page .schedule-day { --rule-from: 68px; border-radius: 18px; }
+#app .page .schedule-day[open] { background: var(--surface-2); }
+#app .page :is(.schedule-day[open], .schedule-day[open] + .schedule-day)::after { display: none; }
+#app .page .schedule-figure .num { font-size: 2.125rem; line-height: 1; }
+#app .page .plan-days-title { margin-top: 10px; padding-inline: 4px; }
+#app .page .plan-review { padding-inline: 4px; }
+#app .page :is(.plan-basis, .plan-edit-disclosure, .planning > .training-fuel-ideas, .health-composer, .training-load-guide, .act-method) { margin: 0; padding: 0 18px; border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); }
+#app .page :is(.plan-basis, .plan-edit-disclosure, .training-fuel-ideas > details, .health-details, .training-load-guide, .act-method) > summary { min-height: 58px; border: 0; }
+#app .page :is(.health-details, .training-fuel-ideas > details) { border: 0; }
+/* The words sit in the middle of these rows, like every other row that opens. */
+#app .page :is(.season-weeks, .season-about, .training-load-guide) > summary { display: flex; align-items: center; }
+#app .page .plan-edit-disclosure .card { padding: 0 0 18px; box-shadow: none; }
+
+/* Coach. */
+#app .coach-links { gap: 8px; border: 0; }
+#app .coach-links :is(a, .dc-launch) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 0.9375rem/1 var(--sans); text-decoration: none; }
+#app .coach-starters button { border: 0; background: var(--surface); }
+/* Shortcuts slide under the edge of the screen instead of stopping short of it. */
+@media (max-width: 760px) { #app .coach-screen > .coach-links { width: calc(100% + 2 * var(--gutter)); max-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); } }
+
+/* Training log. */
+#app .page .log-week-head h2 { font-size: 1.2rem; }
+#app .page .log-week-total .num { font-size: 1.0625rem; letter-spacing: -0.02em; }
+#app .page .log-card { position: relative; border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); }
+#app .page .log-card h3 { margin: 1px 0 4px; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.02em; }
+#app .page .log-figures { flex-wrap: nowrap; gap: 0 12px; }
+#app .page .log-figures strong { font: 600 1rem/1.3 var(--sans); letter-spacing: -0.02em; }
+#app .page .log-trends { margin-top: 0; }
+@media (max-width: 760px) {
+  #app .log-search { max-width: none; }
+  #app .page .log-list { gap: 0; padding: 4px 18px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); }
+  #app .page .log-card { --rule-from: 90px; grid-template-columns: 74px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-radius: 0; background: none; box-shadow: none; }
+  #app .page .log-thumb { width: 74px; height: 74px; }
+}
+
+/* One run. */
+#app .page .act { gap: 14px; }
+#app .page .act-lead { gap: 14px; margin-top: 0; }
+#app .page .act-figure .num { font-size: clamp(84px, 25vw, 124px); line-height: 0.9; }
+#app .page .act-unit { font: 500 1.375rem/1 var(--sans); }
+#app .page .act-headline { padding-top: 0; border-top: 0; }
+#app .page .act-headline .num { font-size: clamp(34px, 11vw, 48px); line-height: 1; }
+#app .page .run-read-label { font: 600 1.375rem/1.2 var(--sans); letter-spacing: -0.02em; }
+#app .page .run-read h2 { font-size: 0.875rem; font-weight: 500; letter-spacing: 0; }
+#app .page .act-facts { gap: 18px 16px; }
+#app .page .act-facts > div { padding: 0; border: 0; }
+#app .page .act-facts dd strong { font-size: 2rem; line-height: 1.1; }
+#app .page .act-facts.is-strip { margin-top: 0; }
+#app .act-facts.is-strip dd { white-space: nowrap; }
+@media (max-width: 760px) { #app .page .act-facts.is-strip { grid-template-columns: repeat(var(--count, 4), auto); justify-content: space-between; gap: 0 10px; } }
+#app .page .act-section:is(:has(> .log-list), :has(> .flag)) { gap: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+#app .page .act-section:is(:has(> .log-list), :has(> .flag)) > h2 { margin: 14px 4px 10px; }
+#app .page .act-chart .chart-card { box-shadow: none; }
+
+/* Load, fitness and recovery. */
+#app .page .insight { gap: 14px; }
+#app .page .insight-top { align-items: center; }
+#app .page .insight .section-head { margin: 14px 0 10px; }
+#app .page .goal-scale .section-head { margin-top: 0; padding: 0; }
+#app .page .insight .flag + .flag { margin: 0; }
+#app .page .chart-grid { gap: 14px; }
+#app .page .chart-range { margin-bottom: 14px; }
+#app .page .tile { padding: 16px 18px; }
+#app .page .tile .num { font-size: 2.75rem; line-height: 1; }
+#app .page .tile-label { font-size: 0.8125rem; }
+#app .page .balance-term .num, #app .page .night-figure .num { font-size: clamp(56px, 17vw, 96px); line-height: 0.95; }
+#app .page .race-set { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 14px; }
+#app .page .race-set .num { font-size: 2.125rem; line-height: 1; }
+#app .page .form-gauge-names span { display: flex; justify-content: center; overflow: visible; }
+#app .page .insight > .insight-note { margin: 0; padding-inline: 4px; }
+#app .page .insight .section-head + p { padding-inline: 4px; }
+#app .page .goal-row-body .num { font-size: 2rem; line-height: 1; }
+#app .page .goal-dot { background: var(--surface); }
+
+/* Settings, meals and notes. What someone typed is in full ink; only its label is quiet. */
+#app :is(input, select, textarea) { color: var(--ink); }
+#app .page .settings-section .race-card { border: 0; border-radius: 20px; background: var(--surface-2); box-shadow: none; }
+#app .page .settings-section .race-card :is(input:not([type="checkbox"], [type="radio"]), select) { background-color: var(--surface); }
+#app .page .composer-box:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+#app .page .composer-box :is(input, textarea) { background: none; outline: 0; }
+#app .page :is(.voice-start, .voice-bar) { border-color: transparent; background: var(--surface); }
+#app .page .voice-about { margin-inline: 4px; }
+#app .page .note-item { padding: 18px 0; }
+#app .page .fold-group summary { min-height: 58px; font-size: 1.0625rem; }
+
+/* Sheets. */
+#app :is(dialog.dc-sheet, dialog.more-dialog) { border: 0; border-radius: 28px; background: var(--bg); }
+#app dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+#app :is(dialog :focus-visible, .theme-options label:has(:focus-visible)) { outline: 2px solid var(--focus); outline-offset: 2px; }
+#app :is(.more-heading button, .dc-close, .dc-unit) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 17px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 1rem/1 var(--sans); letter-spacing: -0.01em; }
+#app .dc-close span { font-size: 1.25rem; line-height: 0.8; }
+
+#app .more-dialog nav { margin: 0 0 20px; padding: 4px 18px; border-radius: var(--radius-card); background: var(--surface); }
+#app .more-dialog nav a { position: relative; justify-content: space-between; padding: 0; border-radius: 0; background: none; font-weight: 500; }
+#app .more-dialog nav a + a::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); }
+#app .more-dialog nav a::after { content: ""; width: 8px; height: 8px; margin-right: 3px; border: solid var(--faint); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+#app .more-dialog nav a.active { font-weight: 600; }
+#app .more-dialog nav a.active::after { border: 0; border-radius: 50%; background: var(--ink); transform: none; }
+#app .more-dialog .refresh-btn { min-height: 50px; border: 0; border-radius: 999px; background: var(--surface); font-weight: 500; }
+#app .more-dialog .sheet-signout { justify-content: center; min-height: 48px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 1rem/1 var(--sans); }
+#app .more-hint { font-size: 0.8125rem; line-height: 1.45; }
+
+/* Light, dark or whatever the device uses: the same switch in More and Settings. */
+#app .theme-options { gap: 0; padding: 4px; border-radius: 999px; background: var(--bg-2); }
+#app .theme-options label { position: relative; min-height: 44px; border: 0; border-radius: 999px; background: none; box-shadow: none; font-size: 1rem; font-weight: 500; }
+#app .theme-options label.selected { background: var(--segment); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+#app .theme-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+#app .dc-sheet .dc-head { border-bottom: 0; }
+#app .dc-sheet :is(.dc-intro, .dc-missed, .dc-evidence, .fg-chart) { margin: 0 0 10px; padding: 16px 18px; border: 0; border-radius: var(--radius-card); background: var(--surface); }
+#app .dc-sheet .dc-evidence { padding-block: 0; }
+#app .dc-sheet .dc-evidence summary { min-height: 54px; }
+#app .dc-sheet .fg-chart { margin: 14px 0 0; padding-block: 8px 14px; }
+#app .dc-sheet :is(h1, h3, .dc-missed, .dc-evidence summary, .dc-choices strong) { font-weight: 600; }
+#app .dc-sheet .dc-start { font-weight: 400; }
+#app .dc-sheet .dc-sync { font-size: 0.8125rem; font-weight: 500; }
+#app .dc-sheet .dc-sync[data-stale="true"] { color: var(--amber); }
+#app .dc-sheet .dc-choose { margin: 16px 2px 8px; }
+#app .dc-sheet .dc-action .btn { justify-content: center; }
+#app .dc-choices { gap: 8px; }
+#app .dc-choices button { border: 0; border-radius: 18px; margin: 0; }
+#app .dc-intro h2 { font-weight: 600; }
+#app .dc-intro h2 span { font: 700 1.9em/0.9 var(--bib); letter-spacing: -0.01em; }
+#app :is(.dc-list .dc-new b, .dc-choices button[data-distance] b) { font-family: var(--sans); font-weight: 600; }
+#app .dc-list .dc-new b { font-size: 1rem; }
+#app .dc-preview { border-bottom: 0; }
+#app .dc-preview .dc-summary { border: 0; }
+#app .dc-preview .dc-summary strong { font-weight: 600; }
+#app .dc-preview .dc-total strong { font: 700 2.5rem/1 var(--bib); letter-spacing: -0.005em; }
+#app .dc-list { padding: 6px 18px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); }
+#app .dc-list li:last-child .dc-entry { border-bottom: 0; }
+#app .dc-list .dc-changed .dc-entry { border-radius: 14px; box-shadow: none; border-bottom: 0; }
+@media (max-width: 560px) { #app dialog.dc-sheet { border-radius: 0; } }
+
+/* Nothing under 13px. */
+#app .page :is(.effort-key, .status-line, .dc-date span, .dc-sync) { font-size: 0.8125rem; }
+#app .plan-strength-summary summary { display: flex; align-items: center; min-height: 44px; }
+@media (max-width: 380px) { #app .page .log-card { grid-template-columns: 66px minmax(0, 1fr); gap: 13px; --rule-from: 79px; } #app .page .log-thumb { width: 66px; height: 66px; } }
+
+/* On a computer: today's card is as tall as the week and figures beside it, and single-column pages sit in the middle like Coach. */
+@media (min-width: 900px) {
+  #app .page .today:has(.dc-brief) > .dc-brief { display: flex; flex-direction: column; align-self: stretch; }
+  #app .dc-brief > .dc-links { margin-top: auto; }
+}
+@media (min-width: 980px) {
+  #app :is(.planning, .notes, .settings) { margin-inline: auto; }
+  #app .dc-preview { max-width: 780px; margin-inline: auto; }
+}
+
+@media (forced-colors: active) {
+  #app .page :is(.hero, .vital, .tile, .card, .dc-brief, .week-glance, .act-summary, .act-section, .settings-section, .run-card, .race-rows, .week-schedule, .note-list) { border: 1px solid CanvasText; }
+}
+
+/* Sign-in and error screens, which sit outside the app frame. */
+.auth-screen { background: var(--bg); }
+:root .auth-screen .auth-card { width: min(440px, 100%); padding: 28px 24px 26px; border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); }
+.auth-mark { display: flex; align-items: center; gap: 10px; margin: 0 0 30px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.auth-mark svg { width: 34px; height: 34px; }
+.auth-screen .auth-card h1 { margin: 0; font-size: 1.75rem; line-height: 1.16; letter-spacing: -0.03em; text-wrap: balance; }
+.auth-screen .auth-card .btn { width: 100%; min-height: 52px; margin-top: 8px; border-radius: 999px; }
+.auth-screen .quiet { color: var(--muted); font-size: 16px; }
+.auth-screen .auth-browser-help .quiet, .auth-screen .auth-browser-help { font-size: 14px; }
+.auth-screen .auth-browser-help :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
+.auth-screen .auth-browser-help button { padding: 0 16px; border: 0; border-radius: 999px; background: var(--bg-2); font: inherit; font-weight: 500; }

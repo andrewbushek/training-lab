@@ -1,0 +1,55 @@
+/*
+ * One disclosure affordance for the whole app. Loaded last.
+ *
+ * Every <details> used to pick its own signal: the browser's black triangle,
+ * a "Show/Hide" word, a "+", a rotated "›". Now there is one: a soft chevron
+ * that turns over when the section opens, and content that eases in instead
+ * of snapping. Rows that already lay out as a full-width bar get the chevron
+ * at the right edge; inline "more" links get it right after the words.
+ *
+ * The !important flags are deliberate: this file replaces the ::after content
+ * that older, more specific rules set ("Show", "Hide", "›").
+ */
+
+details > summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::marker { content: ""; }
+details > summary::before { content: none !important; }
+
+details > summary::after {
+  content: "" !important;
+  display: inline-block !important;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  vertical-align: -5px;
+  background-color: var(--brand);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(0deg) !important;
+  transition: transform 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), background-color 0.15s ease;
+}
+details[open] > summary::after { transform: rotate(180deg) !important; }
+
+/* Quiet rows (a day, a logged meal): the chevron is a hint, not a headline. */
+.schedule-day > summary::after, .entry > summary::after { width: 18px; height: 18px; margin-left: 0; background-color: var(--faint); }
+/* A day row is already full: the chevron sits in its lower corner and takes no width from the text. */
+.schedule-day > summary { position: relative; }
+.schedule-day > summary::after { position: absolute; right: 12px; bottom: 6px; width: 16px; height: 16px; }
+.schedule-day[open] > summary::after, .entry[open] > summary::after { background-color: var(--brand); }
+/* Muted helper links keep their own tone. */
+.chart-more > summary::after, .coach-privacy > summary::after, .coach-proposal-detail > summary::after,
+.voice-disclosure > summary::after, .day-weather summary::after { background-color: currentColor; opacity: 0.75; }
+
+details > summary:active { opacity: 0.72; }
+@media (hover: hover) { details > summary:hover::after { background-color: var(--ink); } }
+
+/* Content eases in under the row it belongs to. */
+@keyframes disclose { from { opacity: 0; transform: translateY(-6px); } }
+details[open] > summary ~ * { animation: disclose 0.24s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  details > summary::after { transition: none; }
+  details[open] > summary ~ * { animation: none; }
+}

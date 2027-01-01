@@ -1,0 +1,22 @@
+.plan-schedule-inputs { display: grid; gap: .55rem; margin: .9rem 0; }
+.plan-schedule-row { display: grid; grid-template-columns: 2.5rem minmax(5rem, 1fr) minmax(5rem, .9fr); gap: .6rem; align-items: center; min-width: 0; }
+.plan-controls .plan-schedule-row > label { margin: 0; }
+.plan-schedule-row select, .plan-schedule-row input { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; }
+.plan-controls .plan-distance-input { display: flex; flex-direction: row; align-items: center; gap: .4rem; }
+.plan-distance-input span { font-size: .85rem; color: var(--muted); }
+.plan-distance-input input:disabled { opacity: .35; }
+.plan-strength-summary { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; }
+.plan-strength-summary h3 { margin-top: 0; }
+.plan-strength-summary ul { padding-left: 1.2rem; }
+.plan-strength-summary li { margin: .55rem 0; }
+.plan-strength-session { border-left: 3px solid var(--accent); padding-left: .8rem; }
+.plan-workout-details { margin: .85rem 0; overflow-wrap: anywhere; }
+.plan-workout-details summary, .plan-strength-summary summary { cursor: pointer; font-weight: 600; }
+.plan-workout-details ol { padding-left: 1.25rem; }
+.plan-workout-details li { margin: .85rem 0; }
+.plan-workout-details li > strong, .plan-workout-details li > span { display: block; }
+.plan-workout-details li p { margin-top: .3rem; }
+#plan-preferences { scroll-margin-top: 5rem; }
+@media (max-width: 390px) {
+  .plan-schedule-row { grid-template-columns: 2.2rem minmax(4.5rem, 1fr) minmax(4.6rem, .9fr); gap: .4rem; }
+}

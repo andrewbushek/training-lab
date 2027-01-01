@@ -1,0 +1,11 @@
+**
+!.gcloudignore
+!.dockerignore
+!Dockerfile
+!package.json
+!package-lock.json
+!src/
+!src/**
+**/.env*
+**/*.log
+**/*token*

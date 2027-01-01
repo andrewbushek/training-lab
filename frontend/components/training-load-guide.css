@@ -1,0 +1,9 @@
+.training-load-guide { min-width: 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.training-load-guide > summary { cursor: pointer; min-height: 48px; padding: 13px 0; font-size: 15px; font-weight: 500; color: var(--ink); }
+.training-load-guide dl { margin: 4px 0 16px; max-width: 68ch; }
+.training-load-guide dl > div + div { margin-top: 16px; }
+.training-load-guide dt { color: var(--ink); }
+.load-guide-plain { font-family: var(--display); font-weight: 600; font-size: 19px; margin-right: 6px; }
+.load-guide-term { color: var(--muted); font-size: 13px; }
+.training-load-guide dd { margin: 4px 0 0; line-height: 1.55; }
+.training-load-guide p { margin: 0 0 12px; max-width: 68ch; line-height: 1.55; }

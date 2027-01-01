@@ -1,0 +1,24 @@
+.plan-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 20px; }
+.plan-controls, .plan-week-overview { min-width: 0; }
+.plan-controls h2, .plan-week-overview h2 { margin: 4px 0 8px; }
+.plan-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.plan-day-fieldset { border: 0; padding: 0; margin: 20px 0; min-width: 0; }
+.plan-day-fieldset legend { font-weight: 600; }
+.plan-day-fieldset .quiet { margin: 5px 0 10px; }
+.plan-day-choices { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.plan-day-choice { min-width: 0; min-height: 58px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; }
+.plan-day-choice.is-run { border-color: var(--ink); color: var(--ink); background: rgba(127,127,127,.12); }
+.plan-day-choice strong { font-size: 13px; }
+.plan-advanced { border-top: 1px solid var(--line); padding-top: 4px; }
+.plan-advanced summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+.plan-advanced summary::before { content: "+"; font-size: 20px; }
+.plan-advanced[open] summary::before { content: "−"; }
+.plan-doubles { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.plan-doubles label { display: flex; gap: 6px; align-items: center; min-height: 44px; }
+.plan-save { min-height: 44px; margin-top: 14px; }
+.plan-success { margin-top: 12px; }
+.plan-week-section { margin-top: 20px; }
+.plan-week .plan-rest { background: rgba(127,127,127,.08); }
+.plan-context { margin-top: 18px; }
+@media (max-width: 900px) { .plan-overview { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .plan-day-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

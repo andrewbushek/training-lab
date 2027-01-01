@@ -1,0 +1,56 @@
+/* Top bar and status-bar area on phones. See docs/DESIGN.md.
+ *
+ * iOS 26 draws a soft blur under the status bar unless a fixed or sticky
+ * element with a solid background touches the top edge; then it extends that
+ * element's color instead. On phones the header was position: relative, so iOS
+ * blurred the header itself (the blue mark smeared into a haze by the clock).
+ */
+
+html { background: var(--bg); }
+
+/* Same layout as before: .shell never scrolls on phones, so sticky stays put. */
+.top, :root[data-theme="light"] .top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 0 transparent;
+  transition: box-shadow 160ms ease;
+}
+
+/* A solid, fixed cap over the status-bar inset (zero height where there is none). */
+.shell::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* A clean edge once content scrolls beneath the header; nothing at rest. */
+.top[data-scrolled], :root[data-theme="light"] .top[data-scrolled] { box-shadow: 0 1px 0 var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .top { transition: none; }
+}
+
+/* On an iPhone Home Screen app the page runs underneath the status bar, and iOS
+ * softly blurs whatever sits right below the clock. Give the status bar its own
+ * clear band of plain background, so the logo and title sit below that zone and
+ * the header reads as part of the phone's own chrome instead of crowding it. */
+@media (max-width: 760px) {
+  .top, :root[data-theme="light"] .top { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+}
+@media (max-width: 760px) and (display-mode: standalone) {
+  .top, :root[data-theme="light"] .top { padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: 8px; }
+  .mark-glyph { width: 28px; height: 28px; }
+}
+
+/* Six vitals: two across on a phone, three on a tablet, six on a desktop. */
+.vitals { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

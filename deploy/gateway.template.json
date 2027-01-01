@@ -1,0 +1,788 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Training Lab API",
+    "version": "2.0.0"
+  },
+  "schemes": [
+    "https"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "x-google-allow": "configured",
+  "x-google-backend": {
+    "address": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+    "jwt_audience": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+    "path_translation": "APPEND_PATH_TO_ADDRESS",
+    "deadline": 60.0
+  },
+  "securityDefinitions": {
+    "firebase": {
+      "type": "oauth2",
+      "flow": "implicit",
+      "authorizationUrl": "",
+      "scopes": {},
+      "x-google-issuer": "https://securetoken.google.com/REPLACE_WITH_FIREBASE_PROJECT_ID",
+      "x-google-jwks_uri": "https://www.googleapis.com/service_accounts/v1/metadata/x509/securetoken@system.gserviceaccount.com",
+      "x-google-audiences": "REPLACE_WITH_FIREBASE_PROJECT_ID",
+      "x-google-jwt-locations": [
+        {
+          "header": "Authorization",
+          "value_prefix": "Bearer "
+        }
+      ]
+    }
+  },
+  "security": [
+    {
+      "firebase": []
+    }
+  ],
+  "paths": {
+    "/api/activities": {
+      "get": {
+        "operationId": "get_activities",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_activities",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/activities/{activity_id}": {
+      "get": {
+        "operationId": "get_activity",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "activity_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "options": {
+        "operationId": "preflight_api_activities_activity_id",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/activities/{activity_id}/effort": {
+      "put": {
+        "operationId": "put_activity_effort",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "activity_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "options": {
+        "operationId": "preflight_api_activities_activity_id_effort",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/coach": {
+      "post": {
+        "operationId": "post_coach",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_coach",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/coach/transcribe": {
+      "post": {
+        "operationId": "post_coach_transcribe",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_coach_transcribe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/fitness": {
+      "get": {
+        "operationId": "get_fitness",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_fitness",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/health-log": {
+      "post": {
+        "operationId": "post_health_log",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_health_log",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/load": {
+      "get": {
+        "operationId": "get_load",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_load",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/meal-analysis": {
+      "post": {
+        "operationId": "post_meal_analysis",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_meal_analysis",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/media": {
+      "get": {
+        "operationId": "get_media",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_media",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/media/{media_id}": {
+      "put": {
+        "operationId": "put_media",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_media",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "media_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "options": {
+        "operationId": "preflight_api_media_media_id",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/media/{media_id}/content": {
+      "get": {
+        "operationId": "get_media_content",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "media_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "options": {
+        "operationId": "preflight_api_media_media_id_content",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "operationId": "get_meta",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_meta",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/notes": {
+      "get": {
+        "operationId": "get_notes",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post_note",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_notes",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/notes/{note_id}": {
+      "patch": {
+        "operationId": "patch_note",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "note_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "options": {
+        "operationId": "preflight_api_notes_note_id",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/photos/{photo_id}": {
+      "get": {
+        "operationId": "get_area_photo",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "photo_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "options": {
+        "operationId": "preflight_api_photos_photo_id",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/plan": {
+      "get": {
+        "operationId": "get_plan",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post_plan",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_plan",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/profile": {
+      "get": {
+        "operationId": "get_profile",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_profile",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/profile/import": {
+      "post": {
+        "operationId": "import_profile",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_profile_import",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/push": {
+      "get": {
+        "operationId": "get_push",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_push",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/push/subscribe": {
+      "post": {
+        "operationId": "post_push_subscribe",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_push_subscribe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/push/test": {
+      "post": {
+        "operationId": "post_push_test",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_push_test",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/push/unsubscribe": {
+      "post": {
+        "operationId": "post_push_unsubscribe",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_push_unsubscribe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/recovery": {
+      "get": {
+        "operationId": "get_recovery",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_recovery",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/review": {
+      "get": {
+        "operationId": "get_review",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_review",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/review/accept": {
+      "post": {
+        "operationId": "post_review_accept",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_review_accept",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/runs/read": {
+      "post": {
+        "operationId": "post_runs_read",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        },
+        "x-google-backend": {
+          "address": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+          "jwt_audience": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+          "path_translation": "APPEND_PATH_TO_ADDRESS",
+          "deadline": 180.0
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_runs_read",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/season": {
+      "post": {
+        "operationId": "post_season",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        },
+        "x-google-backend": {
+          "address": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+          "jwt_audience": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+          "path_translation": "APPEND_PATH_TO_ADDRESS",
+          "deadline": 180.0
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_season",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "operationId": "get_session",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_session",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "operationId": "get_settings",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "put": {
+        "operationId": "put_settings",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_settings",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/sync": {
+      "post": {
+        "operationId": "post_sync",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        },
+        "x-google-backend": {
+          "address": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+          "jwt_audience": "https://REPLACE_WITH_PRIVATE_CLOUD_RUN_SERVICE_URL.invalid",
+          "path_translation": "APPEND_PATH_TO_ADDRESS",
+          "deadline": 600.0
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_sync",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/today": {
+      "get": {
+        "operationId": "get_today",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_today",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    },
+    "/api/weather": {
+      "get": {
+        "operationId": "get_weather",
+        "responses": {
+          "200": {
+            "description": "Backend response"
+          }
+        }
+      },
+      "options": {
+        "operationId": "preflight_api_weather",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "CORS preflight handled by backend"
+          }
+        }
+      }
+    }
+  }
+}

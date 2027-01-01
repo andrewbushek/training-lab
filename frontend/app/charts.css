@@ -1,0 +1,70 @@
+/* Chart and calendar layout. The chart look (type, color, range switch) is in insights.css. */
+.chart-section {
+  margin: 24px 0;
+  min-width: 0;
+}
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.training-chart {
+  min-width: 0;
+}
+.chart-summary {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 10px 0;
+}
+.chart-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.chart-range button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--control-line);
+  color: inherit;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.activity-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 18px 0;
+  max-width: 700px;
+}
+.calendar-weekday {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.activity-cell {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: var(--calendar-empty);
+  color: var(--ink);
+  cursor: pointer;
+}
+.activity-cell[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.training-progress {
+  width: 100%;
+  accent-color: var(--brand);
+}
+@media (max-width: 500px) {
+  .chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart-section .section-head {
+    display: block;
+  }
+}

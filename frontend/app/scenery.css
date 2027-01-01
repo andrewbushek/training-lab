@@ -1,0 +1,250 @@
+/* Photos of places, race bibs and street maps. Loaded just before clean.css, which owns the general look. */
+:root {
+  --on-photo: #ffffff; --photo-shade: 8, 13, 17;
+  /* A bib is paper in both themes. Its band takes the colors of the sports in the race. */
+  --bib-paper: #ffffff; --bib-ink: #111111; --bib-run: #6448c0; --bib-bike: #2f7d4f; --bib-swim: #2f73c0;
+}
+:root, :root[data-theme="light"] {
+  --map-land: #ececea; --map-green: #d5e2d0; --map-sand: #efe6cf; --map-water: #c6dae6;
+  --map-street: #ffffff; --map-rail: #d2d2d0; --map-text: #5f5f63; --map-route: #fb4b30;
+}
+:root[data-theme="dark"] {
+  --map-land: #242427; --map-green: #26332a; --map-sand: #38332a; --map-water: #1b2f3b;
+  --map-street: #3a3a3f; --map-rail: #323236; --map-text: #b4b4ba; --map-route: #ff6a55;
+}
+
+.place-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* The essentials over a photo. The scrim grows with the words, so they always read and the rest of the photo stays clear. */
+.photo-link { display: block; min-width: 0; color: inherit; text-decoration: none; }
+.photo-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-card); }
+.photo-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; overflow: hidden; min-width: 0; padding: 18px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); color: var(--ink); }
+.photo-card[data-photo] { min-height: clamp(290px, 82vw, 400px); background: rgb(var(--photo-shade)); color: var(--on-photo); }
+.photo-chip { position: relative; z-index: 2; display: inline-flex; align-items: center; align-self: flex-start; gap: 7px; padding: 7px 14px; border-radius: 999px; background: var(--bg-2); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.photo-card[data-photo] .photo-chip { background: var(--bib-paper); color: var(--bib-ink); }
+.photo-foot { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.photo-card[data-photo] .photo-foot::before { content: ""; position: absolute; z-index: -1; inset: -76px -18px -18px; background: linear-gradient(to bottom, rgba(var(--photo-shade), 0), rgba(var(--photo-shade), 0.28) 38px, rgba(var(--photo-shade), 0.62) 76px, rgba(var(--photo-shade), 0.86)); }
+.photo-text { flex: 1; min-width: 0; }
+#app .photo-card :is(h1, h2) { margin: 0; color: inherit; font-size: clamp(1.3rem, 5.8vw, 1.7rem); line-height: 1.18; overflow-wrap: anywhere; text-wrap: balance; }
+.photo-text p { margin: 5px 0 0; color: var(--muted); font-size: 15px; line-height: 1.35; }
+.photo-card[data-photo] .photo-text p { color: rgba(255, 255, 255, 0.86); }
+.photo-text .photo-caption { margin-top: 3px; font-size: 13px; }
+.photo-figure { flex: none; margin: 0; text-align: right; }
+.photo-figure strong { display: block; font: 700 clamp(68px, 21vw, 92px)/0.82 var(--bib); font-variant-numeric: tabular-nums; }
+/* Ten miles or more: smaller, so the date beside it still fits. */
+.photo-figure[data-long] strong { font-size: clamp(44px, 16.5vw, 92px); }
+@media (max-width: 359px) { .photo-figure[data-long] strong { font-size: 44px; } }
+.photo-figure span { font-size: 15px; }
+
+/* A run in one frame: its place and its route, parted by a line that leans like the road in the logo.
+   --cut is how far across the line is, in percent. Dragging it changes only that. */
+@property --cut { syntax: "<number>"; inherits: true; initial-value: 50; }
+.run-picture { --cut: 50; --lean: 6; --gap: 2px; --run-edge: var(--map-land); position: relative; overflow: hidden; }
+.run-picture[data-band] { aspect-ratio: 300 / 100; }
+:is(.run-photo, .run-map) { position: absolute; inset: 0; overflow: hidden; }
+.run-photo { background: var(--bg-2); }
+.run-map { background: var(--map-land); }
+.run-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: calc(var(--focus-x) * 1%) var(--focus-y); }
+.run-photo:has(img)::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to bottom, rgba(var(--photo-shade), 0), rgba(var(--photo-shade), 0.62)); }
+.run-photo span { position: absolute; z-index: 1; left: 16px; bottom: 11px; color: var(--on-photo); font-size: 13px; font-weight: 600; line-height: 1.3; }
+.run-photo:not(:has(img)) span { color: var(--muted); }
+.run-map svg { display: block; width: 100%; height: 100%; }
+[data-both] > .run-photo { clip-path: polygon(0 0, calc((var(--cut) + var(--lean)) * 1% - var(--gap)) 0, calc((var(--cut) - var(--lean)) * 1% - var(--gap)) 100%, 0 100%); }
+/* The place's name stays inside its side, and steps out when the photo gets narrow. */
+[data-both] > .run-photo span { max-width: calc((var(--cut) - var(--lean)) * 1% - 22px); opacity: clamp(0, calc((var(--cut) - 34) / 6), 1); }
+[data-both] > .run-map { clip-path: polygon(calc((var(--cut) + var(--lean)) * 1% + var(--gap)) 0, 100% 0, 100% 100%, calc((var(--cut) - var(--lean)) * 1% + var(--gap)) 100%); }
+/* Each side keeps what matters in the middle of the part that shows. */
+[data-both] > .run-photo img { object-position: 50% var(--focus-y); transform: translateX(clamp(calc((var(--cut) + var(--lean) - 100) * 1%), calc((var(--cut) / 2 - var(--focus-x)) * 1%), 0%)); }
+[data-both] > .run-map svg { transform: translateX(calc(var(--cut) / 2 * 1%)); }
+:is(.run-line, .run-line-edge) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.run-line-edge { stroke: var(--run-edge); stroke-width: 6.6px; }
+.run-line { stroke: var(--map-route); stroke-width: 3.6px; }
+.run-start { fill: var(--run-edge); stroke: var(--map-route); stroke-width: 2.6px; }
+.run-end { fill: var(--map-route); stroke: var(--run-edge); stroke-width: 2px; }
+/* A whole city fits in the frame, so its small streets are only a hint. */
+.run-map [data-ink="path"] { display: none; }
+.run-map [data-ink="street"] { stroke-width: 0.6px; }
+.run-map [data-ink="avenue"] { stroke-width: 2px; }
+.run-map [data-ink="highway"] { stroke-width: 3px; }
+.run-knob { position: absolute; top: 50%; left: calc(var(--cut) * 1%); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); color: var(--ink); transform: translate(-50%, -50%); pointer-events: none; }
+/* Only the line itself can be dragged. A tap anywhere else opens the run, and a swipe up or down scrolls. */
+#app .page .run-picture input { position: absolute; top: 0; left: calc(14% - 26px); width: calc(72% + 52px); height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
+.run-picture input::-webkit-slider-thumb { width: 52px; height: 600px; pointer-events: auto; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+.run-picture input::-moz-range-thumb { width: 52px; height: 600px; border: 0; pointer-events: auto; cursor: ew-resize; }
+.run-picture:has(input:focus-visible) .run-knob { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .run-line { stroke-dasharray: 1 1; animation: run-line 1.1s 0.35s ease-out backwards; }
+  .run-picture:has(input) { animation: run-open 0.7s ease-out; }
+}
+@keyframes run-line { from { stroke-dashoffset: 1; } }
+@keyframes run-open { from { --cut: 74; } }
+/* The picture runs to the edges of its card. */
+.hero-picture { position: relative; margin: -22px -20px 4px; }
+.hero > .run-picture { margin: -22px -20px 4px; }
+.dc-brief > .run-picture { margin: -20px -18px 8px; border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.hero-picture:not(:has(.run-picture)) { display: none; }
+.hero-picture > a { position: absolute; z-index: 1; inset: 0; }
+.hero-picture > .run-picture { z-index: 2; pointer-events: none; }
+@media (min-width: 761px) { :is(.hero-picture, .hero > .run-picture) { margin: -28px -28px 6px -32px; } }
+.run-card { display: block; min-width: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); color: inherit; text-decoration: none; }
+.run-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.run-card > div:last-child { padding: 13px 18px 16px; }
+#app .page .run-card h3 { margin: 2px 0 5px; }
+
+/* A countdown as a race bib. The four pin holes are cut through, so whatever is behind shows. */
+.race-bib { --pin: 10px; --hole: 3px; display: grid; flex: none; justify-items: stretch; min-width: 108px; margin: 0; overflow: hidden; border-radius: 13px; background: var(--bib-paper); color: var(--bib-ink); text-align: center;
+  -webkit-mask: radial-gradient(circle at var(--pin) var(--pin), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 0 0 / 51% 51% no-repeat, radial-gradient(circle at calc(100% - var(--pin)) var(--pin), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 100% 0 / 51% 51% no-repeat, radial-gradient(circle at var(--pin) calc(100% - var(--pin)), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 0 100% / 51% 51% no-repeat, radial-gradient(circle at calc(100% - var(--pin)) calc(100% - var(--pin)), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 100% 100% / 51% 51% no-repeat;
+  mask: radial-gradient(circle at var(--pin) var(--pin), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 0 0 / 51% 51% no-repeat, radial-gradient(circle at calc(100% - var(--pin)) var(--pin), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 100% 0 / 51% 51% no-repeat, radial-gradient(circle at var(--pin) calc(100% - var(--pin)), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 0 100% / 51% 51% no-repeat, radial-gradient(circle at calc(100% - var(--pin)) calc(100% - var(--pin)), transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 100% 100% / 51% 51% no-repeat; }
+.race-bib span { order: -1; padding: 3px 20px; background: var(--bib-run); color: var(--on-photo); font-size: 13px; font-weight: 600; line-height: 1.3; }
+.race-bib[data-sport="triathlon"] span { background: linear-gradient(90deg, var(--bib-swim) 33.3%, var(--bib-bike) 33.3% 66.6%, var(--bib-run) 66.6%); }
+.race-bib strong { padding: 7px 14px 9px; font: 700 70px/0.86 var(--bib); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.race-bib strong[data-word] { padding-block: 16px 18px; font-size: 40px; }
+.photo-card:not([data-photo]) .race-bib, .race-bib[data-small] { background: var(--bg-2); }
+:root[data-theme="dark"] .photo-card:not([data-photo]) .race-bib, :root[data-theme="dark"] .race-bib[data-small] { background: #e4e4e6; }
+.race-bib[data-small] { --pin: 7px; --hole: 1.8px; min-width: 64px; border-radius: 10px; }
+.race-bib[data-small] span { padding: 1px 12px; font-size: 13px; font-weight: 500; }
+.race-bib[data-small] strong { padding: 5px 8px 6px; font-size: 30px; }
+.race-bib[data-small] strong[data-word] { font-size: 22px; }
+
+/* Facts joined by a dot. Each stays whole, and a dot that would start a line falls in the strip cut from the left. */
+#app .dotted { display: flex; flex-wrap: wrap; margin-left: -14px; clip-path: inset(0 0 0 14px); }
+.dotted span { position: relative; padding-left: 14px; white-space: nowrap; }
+.dotted span::before { content: "·"; position: absolute; left: 5px; }
+
+.races, .races-board, .races-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.races > *, .races-board > * { min-width: 0; }
+.races-next > .card { margin-top: 0; }
+.races > :is(.seg, .empty, .race-rows), .races-board { max-width: 760px; }
+.races-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#app .races .seg { display: flex; margin: 0; }
+#app .races .seg button { flex: 1; }
+#app .races .section-head { margin: 14px 0 0; }
+.races .section-head p { margin: 0; color: var(--muted); font-size: 15px; }
+#app .page .race-rows { list-style: none; }
+#app .page .race-row { --rule-from: 76px; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px 0; }
+.race-thumb { position: relative; display: grid; place-items: center; width: 62px; height: 76px; overflow: hidden; border-radius: 14px; background: var(--surface-2); color: var(--muted); }
+.race-row h3 { margin: 0 0 2px; }
+.race-row-text p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.race-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.race-links .btn { gap: 9px; padding-inline: 10px; }
+
+#app .race-course { padding: 20px 18px; }
+.race-course header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.race-course h2, .race-course header p { margin: 0; }
+.race-course header p { color: var(--muted); font-size: 15px; }
+.race-course ol { display: flex; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
+.race-course li { flex: 1 1 58px; min-width: 0; margin: 0; }
+.race-course i { display: block; height: 26px; margin-bottom: 9px; border-top: 3px solid var(--leg); background: color-mix(in srgb, var(--leg) 16%, transparent); }
+.race-course li[data-sport="swimming"] { --leg: var(--sport-swimming); }
+.race-course li[data-sport="cycling"] { --leg: var(--sport-cycling); }
+.race-course li[data-sport="running"] { --leg: var(--sport-running); }
+.race-course :is(strong, span) { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.race-course strong { font-weight: 600; letter-spacing: -0.02em; }
+.race-course span { color: var(--muted); font-size: 14px; }
+.race-course .course-line { height: 29px; margin-bottom: 9px; }
+
+/* A race's course: the rise and fall of the road, its climbs numbered to match the list under it. */
+#app .race-profile { display: grid; gap: 16px; padding: 20px 18px; }
+.race-profile header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.race-profile header :is(h2, p) { margin: 0; }
+.race-profile header p { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.course-chart { position: relative; height: 116px; cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+:is(.course-chart svg, .course-line) { display: block; width: 100%; height: 100%; overflow: visible; }
+.course-ground { fill: var(--leg, var(--sport-running)); fill-opacity: 0.1; }
+.course-top { fill: none; stroke: var(--leg, var(--sport-running)); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+[data-climb] .course-ground { fill: var(--hard); fill-opacity: 0.16; }
+[data-climb] .course-top { stroke: var(--hard); }
+:is(.course-chart, .course-climbs) b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--hard); color: var(--surface); font: 600 13px/1 var(--sans); }
+.course-chart b { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 6px)); }
+.course-chart i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--control-line); }
+.course-chart i::after { content: ""; position: absolute; top: var(--dot); left: 0.5px; width: 10px; height: 10px; border: 2px solid var(--surface); border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); }
+.course-miles { position: relative; height: 18px; margin: 8px 0 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.course-miles span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.course-miles span:first-child { transform: none; }
+.course-miles [data-end] { transform: translateX(-100%); }
+#app .page .course-facts { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.course-climbs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.course-climbs li { display: grid; grid-template-columns: 20px auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.course-climbs strong { font-weight: 600; }
+.course-climbs span { color: var(--muted); }
+.course-read :is(p) { margin: 0; }
+.course-read p + p { margin-top: 8px; }
+p.course-read { margin: 0; }
+.course-source { color: var(--muted); font-size: 14px; }
+#app .race-profile > .course-source { margin: -8px 0 -12px; }
+#app .race-profile > .course-source[open] { margin-bottom: 0; }
+.course-source summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.course-source p { margin: 0; }
+.course-source p + p { margin-top: 8px; }
+/* A link inside a sentence has to look like one. */
+:is(.course-read, .course-source, .photo-credits) a { text-decoration: underline; text-underline-offset: 3px; }
+#app .course-add { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 16px 18px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); color: var(--muted); text-decoration: none; }
+.course-add strong { display: block; color: var(--ink); font-weight: 600; }
+.course-add svg { flex: none; }
+/* Under a later race in the list, folded. */
+.race-row .race-ground { grid-column: 1 / -1; margin: -8px 0 -12px; color: var(--ink); font-size: 15px; }
+.race-row .race-ground summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+#app .race-ground .race-profile { padding: 6px 0 4px; }
+
+/* Settings: a race's course file. */
+.course-file { display: grid; gap: 10px; }
+.course-file :is(h3, p) { margin: 0; }
+.course-file h3 { font: 500 15px/1.3 var(--sans); }
+.course-file .course-line { height: 56px; }
+.course-file > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+:root .course-file label.btn-ghost { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; cursor: pointer; }
+:root .course-file label.btn-ghost:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root .course-file input[type="file"] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); border: 0; }
+
+/* Street maps. Quiet enough that the route, in the color of its effort, stands out. */
+.street-map path { fill: none; stroke: var(--map-street); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.street-map [data-ink="green"] { fill: var(--map-green); stroke: none; }
+.street-map [data-ink="sand"] { fill: var(--map-sand); stroke: none; }
+.street-map [data-ink="water"] { fill: var(--map-water); stroke: none; }
+.street-map [data-ink="stream"] { stroke: var(--map-water); stroke-width: 1.6px; }
+.street-map [data-ink="path"] { stroke-width: 0.8px; stroke-opacity: 0.75; }
+.street-map [data-ink="street"] { stroke-width: 1.5px; }
+.street-map [data-ink="avenue"] { stroke-width: 3px; }
+.street-map [data-ink="highway"] { stroke-width: 4.5px; }
+.street-map [data-ink="rail"] { stroke: var(--map-rail); stroke-width: 1.4px; }
+.street-map text { fill: var(--map-text); stroke: var(--map-land); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; font: 500 13px/1 var(--sans); letter-spacing: -0.01em; text-anchor: middle; }
+
+#app .route-hero { overflow: hidden; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow); }
+#app .route-canvas { position: relative; min-height: 0; padding: 0; aspect-ratio: 4 / 3; background: var(--map-land); }
+#app .route-canvas > svg { position: absolute; inset: 0; overflow: hidden; }
+#app .route-legend { padding: 13px 18px 0; }
+#app .route-hero > :last-child { padding-bottom: 15px; }
+#app .route-hero .map-credit { margin: 0; padding: 5px 18px 14px; }
+#app .route-shape { overflow: hidden; border-radius: 16px; background: var(--map-land); }
+.route-shape > svg { display: block; width: 100%; height: 100%; }
+.route-shape path.route-casing { fill: none; stroke: var(--map-land); stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* With no effort to show, the plain ink reads better over streets than grey. */
+#app [data-effort="unknown"] .route-shape { --effort: var(--ink); }
+#app [data-effort="unknown"] .route-hero:not([data-ranged]) .route-run { stroke: var(--ink); }
+.route-shape [data-ink="avenue"] { stroke-width: 1.2px; }
+.route-shape [data-ink="highway"] { stroke-width: 2px; }
+.map-credit { margin: 8px 4px 0; color: var(--faint); font-size: 13px; line-height: 1.4; }
+.map-credit a { color: inherit; }
+/* On a computer: the race fills the space under the week, beside a finished run and its picture. */
+@media (min-width: 980px) {
+  #app .today:has(.hero-picture > .run-picture) { grid-template-rows: auto auto 1fr; }
+  #app .today:has(.hero-picture > .run-picture):has(> .brief) { grid-template-rows: auto auto auto 1fr; }
+  #app .today:has(.hero-picture > .run-picture) > .hero { grid-row: span 2; }
+  #app .today:has(.hero-picture > .run-picture) > .photo-link { grid-column: 2; align-self: stretch; }
+  #app .today:has(.hero-picture > .run-picture) .photo-card { height: 100%; }
+}
+/* The race photo runs under the brief and the figures beside it, and later races sit beside the next one. */
+@media (min-width: 900px) {
+  #app .today:has(.dc-brief) > .photo-link { grid-row: 3; }
+  #app .races .seg { max-width: 420px; }
+  .races-board[data-split] { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); column-gap: 24px; align-items: start; max-width: none; }
+  #app .races-later .section-head { margin-top: 2px; }
+}
+@media (min-width: 900px) { #app .route-canvas { aspect-ratio: auto; min-height: 440px; } #app .photo-card[data-photo] { min-height: 380px; } }
+
+.photo-credits { padding-inline: 4px; color: var(--muted); font-size: 14px; }
+.photo-credits summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.photo-credits ul { margin: 0; padding-left: 18px; }
+.photo-credits li + li { margin-top: 6px; }
+
+@media (forced-colors: active) { .photo-card, .race-bib { border: 1px solid CanvasText; } }

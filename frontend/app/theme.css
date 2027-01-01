@@ -1,0 +1,139 @@
+/* Shared semantic colors keep charts, controls and media consistent in either mode. */
+:root {
+  --surface: #191713;
+  --paper: #f3eee4;
+  --accent: #cd9860;
+  --on-paper: #17130f;
+  --success: #a6c9ab;
+  --chart-blue: #6e8c9a;
+  --chart-neutral: #5c5348;
+  --course-mid: #b9a48a;
+  --chart-grid: rgba(244,239,230,.06);
+  --chart-reference: rgba(244,239,230,.25);
+  --chart-band: rgba(142,166,122,.16);
+  --chart-area: rgba(215,161,90,.18);
+  --calendar-empty: #34312e;
+  --calendar-ink: #100e0c;
+  --control-line: #7b6f60;
+  --theme-hover: rgba(230,211,177,.08);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f4ed;
+  --bg-2: #eee8dc;
+  --surface: #fffdf7;
+  --ink: #28231e;
+  --paper: #28231e;
+  --on-paper: #fffdf7;
+  --muted: #655b50;
+  --faint: #6c5e50;
+  --line: rgba(55,44,32,.2);
+  --control-line: #91816d;
+  --heat: #b6401c;
+  --bone: #73552f;
+  --olive: #42613a;
+  --gold: #805612;
+  --steel: #456578;
+  --danger: #b1392e;
+  --accent: #a7421c;
+  --success: #38643e;
+  --chart-blue: #42677a;
+  --chart-neutral: #796b59;
+  --course-mid: #796044;
+  --chart-grid: rgba(55,44,32,.13);
+  --chart-reference: rgba(55,44,32,.4);
+  --chart-band: rgba(66,97,58,.12);
+  --chart-area: rgba(128,86,18,.14);
+  --calendar-empty: #e5dfd4;
+  --calendar-ink: #fffdf7;
+  --theme-hover: rgba(115,85,47,.08);
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.theme-switch:hover:not(:disabled) { background: var(--theme-hover); }
+.theme-switch:focus-visible, .theme-options label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-switch:disabled { cursor: default; opacity: .6; }
+.theme-settings { min-width: 0; border: 0; padding: 0; margin: 0 0 18px; }
+.theme-settings legend { margin-bottom: 9px; font-weight: 500; }
+.theme-options { display: flex; gap: 6px; }
+.theme-options label { flex: 1; min-height: 44px; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 7px; border: 1px solid var(--control-line); border-radius: 9px; color: var(--muted); cursor: pointer; }
+.theme-options label.selected { color: var(--ink); border-color: var(--ink); background: var(--theme-hover); }
+.theme-options input { appearance: auto; width: 14px; height: 14px; padding: 0; margin: 0; accent-color: var(--ink); }
+@media (max-width: 1100px) { .theme-switch span { display: none; } }
+@media (max-width: 420px) { .head-actions { gap: 8px; } }
+
+/* Legacy surfaces use warm paper rather than retaining dark panels in light mode. */
+[data-theme="light"] body {
+  background: radial-gradient(900px 420px at 8% -10%, rgba(182,64,28,.07), transparent 55%), var(--bg);
+}
+[data-theme="light"] .top,
+[data-theme="light"] .tabbar,
+[data-theme="light"] .auth-session { background: rgba(247,244,237,.96); }
+[data-theme="light"] .card,
+[data-theme="light"] .auth-card { background: var(--surface); }
+[data-theme="light"] .tip,
+[data-theme="light"] .sheet,
+[data-theme="light"] .more-dialog { background: var(--surface); }
+[data-theme="light"] .course { background: var(--bg-2); }
+[data-theme="light"] .ask-coach textarea { background: var(--surface); }
+[data-theme="light"] .recent a,
+[data-theme="light"] .log-row,
+[data-theme="light"] .day,
+[data-theme="light"] .coach-load article { background: var(--surface); }
+[data-theme="light"] .seg { background: var(--bg-2); }
+[data-theme="light"] .nav a:hover,
+[data-theme="light"] .sheet a.active { background: var(--theme-hover); }
+[data-theme="light"] .nav a.active,
+[data-theme="light"] .banner { background: rgba(128,86,18,.07); }
+[data-theme="light"] .refresh-btn { border-color: var(--control-line); background: var(--surface); }
+[data-theme="light"] .refresh-btn:hover:not(:disabled) { border-color: var(--bone); background: var(--bg-2); }
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea { border-color: var(--control-line); background-color: var(--surface); }
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder { color: var(--faint); opacity: 1; }
+[data-theme="light"] .filters button,
+[data-theme="light"] .btn-ghost,
+[data-theme="light"] .more-heading button,
+[data-theme="light"] .sheet-signout,
+[data-theme="light"] .plan-day-choice { border-color: var(--control-line); }
+[data-theme="light"] :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+[data-theme="light"] .recent a:hover,
+[data-theme="light"] .log-row:hover { border-color: var(--bone); }
+[data-theme="light"] td a { border-bottom-color: var(--bone); }
+[data-theme="light"] .bar,
+[data-theme="light"] .stages { background: var(--bg-2); }
+[data-theme="light"] .scale-line { background: linear-gradient(90deg, var(--heat), var(--bone) 40%, var(--line)); }
+[data-theme="light"] .voice-start-icon,
+[data-theme="light"] .voice-play { background: var(--bg-2); }
+.voice-send { color: var(--on-paper); }
+.voice-receipt { color: var(--success); }
+.stages .deep { background: var(--chart-blue); }
+.stages .light { background: var(--chart-neutral); }
+
+/* SVG series colors are CSS variables, so mounted charts update immediately. */
+.chart-summary, .calendar-weekday { color: var(--muted); }
+.chart-range button { border-color: var(--control-line); }
+.chart-range button.on { background: var(--bone); color: var(--calendar-ink); }
+.activity-cell { background: var(--calendar-empty); color: var(--ink); }
+.activity-cell.level-1 { background: var(--chart-blue); color: var(--calendar-ink); }
+.activity-cell.level-2 { background: var(--olive); color: var(--calendar-ink); }
+.activity-cell.level-3 { background: var(--bone); color: var(--calendar-ink); }
+.activity-cell[aria-pressed="true"] { outline-color: var(--ink); }
+.training-progress { accent-color: var(--heat); }

@@ -1,0 +1,336 @@
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/daybreak/DMSans_400Regular.woff") format("woff");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/daybreak/DMSans_700Bold.woff") format("woff");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/daybreak/BarlowCondensed_700Bold.woff") format("woff");
+}
+/* Daybreak, loaded after lab.css. Existing colors stay semantic in both themes. */
+:root,
+:root[data-theme="light"] {
+  --bg: #fffefa;
+  --bg-2: #edf3f4;
+  --surface: #ffffff;
+  --surface-2: #f5f8f8;
+  --ink: #082c42;
+  --muted: #405e6d;
+  --faint: #4a626e;
+  --line: #d8e3e4;
+  --line-strong: #9db0ba;
+  --control-line: #6e8693;
+  --brand: #0058cf;
+  --on-brand: #fff;
+  --brand-wash: #e7f0ff;
+  --easy: #007369;
+  --long: #0058cf;
+  --hard: #b94020;
+  --strength: #7144b8;
+  --rest: #536b79;
+  --amber: #885200;
+  --danger: #b62731;
+  --sun: #ff603d;
+  --spray: #42ddcf;
+  --sky: #cceeff;
+  --mist: #ebf6f6;
+  --focus: #0058cf;
+  --radius-card: 22px;
+  --radius-tile: 16px;
+  --radius-btn: 100px;
+  --gutter: clamp(1rem, 5.1vw, 1.5rem);
+  --space-section: 1.75rem;
+  --tap: 44px;
+  --cta: 50px;
+  --sans: "DM Sans", system-ui, sans-serif;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #081e2c;
+  --bg-2: #193745;
+  --surface: #102b3a;
+  --surface-2: #143141;
+  --ink: #f9f8f0;
+  --muted: #c2d5dd;
+  --faint: #a5bfcd;
+  --line: #2d4b5c;
+  --line-strong: #52707e;
+  --control-line: #77929f;
+  --brand: #97c7ff;
+  --on-brand: #06233e;
+  --brand-wash: #173b60;
+  --easy: #55ddcb;
+  --long: #97c7ff;
+  --hard: #ff987a;
+  --strength: #c9adff;
+  --rest: #a1b5c2;
+  --amber: #ffd582;
+  --danger: #ff988c;
+  --sky: #164055;
+  --mist: #153b46;
+  --focus: #81caff;
+  color-scheme: dark;
+}
+[data-effort="easy"] {
+  --effort: var(--easy);
+}
+[data-effort="long"] {
+  --effort: var(--long);
+}
+[data-effort="hard"] {
+  --effort: var(--hard);
+}
+[data-effort="strength"] {
+  --effort: var(--strength);
+}
+[data-effort="rest"] {
+  --effort: var(--rest);
+}
+
+body,
+button,
+select,
+textarea,
+input,
+.shell .mark-name,
+.shell :is(h1, h2, h3),
+.dc-sheet :is(h1, h2, h3) {
+  font-family: var(--sans);
+}
+.shell :is(h1, h2, h3),
+.shell .mark-name,
+.dc-sheet :is(h1, h2, h3) {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.shell .mark-name {
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.shell .top {
+  box-shadow: 0 1px var(--line);
+}
+.shell .status-line:not(:empty) {
+  margin: 5px 0 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.shell .btn,
+.shell .btn-ghost {
+  font-weight: bold;
+}
+.shell .page {
+  scroll-padding: 18px 0;
+}
+.shell .today {
+  gap: 22px 32px;
+}
+.shell .week-glance {
+  gap: 8px;
+  border-block-start: 1px solid var(--line);
+  padding-top: 14px;
+}
+.shell .week-head h2 {
+  font-size: 1.42rem;
+}
+.shell .week-head a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: bold;
+}
+.shell .week-head a span {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.shell .lanes {
+  gap: 3px;
+}
+.shell .lane {
+  gap: 5px;
+}
+.shell .lane.is-today {
+  background: var(--brand-wash);
+  box-shadow: none;
+}
+.shell .lane-track {
+  height: clamp(64px, 15vw, 96px);
+}
+.shell .lane-bar {
+  width: min(26px, 68%);
+  min-height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+.shell .lane-bar.is-planned {
+  background: color-mix(in srgb, var(--effort) 9%, var(--bg));
+  box-shadow: inset 0 0 0 1.5px var(--effort);
+}
+.shell .lane-bar.is-rest {
+  height: 3px;
+  min-height: 3px;
+  opacity: 1;
+}
+.shell .lane[data-logged] .lane-bar:after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border-bottom: 2px solid var(--bg);
+  border-left: 2px solid var(--bg);
+  transform: translateY(-1px) rotate(-45deg);
+}
+.shell .lane-miles {
+  order: -1;
+  font: bold 0.9375rem/1 var(--sans);
+  color: var(--ink);
+}
+.shell .lane-miles.is-quiet {
+  font-size: 0.8125rem;
+}
+.shell .lane-day {
+  font-size: 0.875rem;
+}
+.shell .lane.is-today :is(.lane-day, .lane-miles) {
+  font-weight: bold;
+  color: var(--brand);
+}
+.shell .lane-lift:not(.is-on) {
+  height: 0;
+}
+.shell .effort-key {
+  font-size: 0.8125rem;
+}
+.shell .plan-header h1 {
+  font-size: 2rem;
+}
+.shell .coach-empty h1 {
+  font-size: clamp(1.75rem, 5vw, 2.4rem);
+  line-height: 1.08;
+}
+.shell .coach-links {
+  border-bottom: 1px solid var(--line);
+}
+.shell .coach-links a {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+}
+.shell .coach-links .dc-launch {
+  background: var(--brand-wash);
+  color: var(--brand);
+  font-weight: bold;
+  border: 0;
+  border-radius: 99px;
+  min-height: 44px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.shell .coach-composer {
+  border-color: var(--control-line);
+}
+@media (max-width: 760px) {
+  .shell .page {
+    padding-inline: max(var(--gutter), env(safe-area-inset-left))
+      max(var(--gutter), env(safe-area-inset-right));
+  }
+  .shell .tabbar {
+    align-items: center;
+    padding-block: 2px calc(4px + env(safe-area-inset-bottom));
+  }
+  .shell .tabbar a,
+  .shell .tabbar a.tab-coach {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    min-height: 60px;
+    flex: 1;
+    gap: 2px;
+    background: none;
+    box-shadow: none;
+    color: var(--muted);
+    font-weight: bold;
+    font-size: 0.8125rem;
+    outline-offset: -2px;
+    border-radius: 12px;
+  }
+  .shell .tabbar a.tab-coach:not(:focus-visible) {
+    outline: none;
+  }
+  .shell .tabbar a.tab-coach span {
+    display: block;
+  }
+  .shell .tabbar a:is(.active, .tab-coach.active) {
+    color: var(--brand);
+  }
+  .shell .tabbar .tab-coach .nav-icon {
+    width: 36px;
+    height: 36px;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .shell .tabbar .tab-coach.active .nav-icon {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .shell .tabbar a:not(.tab-coach) .nav-icon {
+    margin-block: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .shell .mark-name {
+    font-size: 1rem;
+  }
+  .shell .mark {
+    gap: 6px;
+  }
+  .shell .status-dot {
+    font-size: 0.8125rem;
+    gap: 4px;
+  }
+  .shell .tabbar {
+    padding-inline: 1px;
+  }
+}
+@media (min-width: 900px) {
+  .shell .today > .dc-brief {
+    grid-column: 1;
+  }
+  .shell .today:has(.dc-brief) > .week-glance {
+    grid-column: 2;
+    border-top: 0;
+    padding-top: 2px;
+  }
+  .shell .today:has(.dc-brief) > .vitals {
+    grid-column: 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shell .today > .dc-brief {
+    grid-row: span 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell *,
+  .dc-sheet *,
+  .shell *::after,
+  .dc-sheet *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

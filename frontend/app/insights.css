@@ -1,0 +1,172 @@
+/* Load, fitness, recovery and charts. See docs/DESIGN.md. */
+
+/* ── Screen frame ─────────────────────────────────────────────────────── */
+.insight { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.insight > * { min-width: 0; }
+.insight-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.insight-top h1 { min-width: 0; font-size: clamp(30px, 6vw, 44px); }
+.insight-top p { margin: 0; flex: none; padding: 4px 10px; border-radius: 999px; background: var(--bg-2); color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.insight .section-head { margin: 0 0 12px; }
+.insight .chart-section { margin: 0; }
+.insight-note { margin: 0 0 16px; max-width: 64ch; color: var(--muted); font-size: 15px; }
+.insight > .insight-note { margin: -8px 0 0; }
+.insight .flag + .flag { margin-top: 10px; }
+.insight .flag a { color: var(--brand); font-weight: 500; white-space: nowrap; }
+.insight .hero h2 { text-wrap: balance; }
+.hero-caveat { margin: -6px 0 0; font-size: 13px; color: var(--faint); }
+
+/* The stripe on a hero follows the read: good, steady or worth watching. */
+.hero[data-tone="good"] { --effort: var(--easy); }
+.hero[data-tone="steady"] { --effort: var(--brand); }
+.hero[data-tone="watch"] { --effort: var(--amber); }
+
+@media (min-width: 900px) {
+  .insight-lead { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+}
+@media (max-width: 899px) {
+  .insight-lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+.insight-lead > * { min-width: 0; }
+
+/* ── Tiles: one figure, its label and a one-line read ─────────────────── */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 14px; border-radius: var(--radius-tile); background: var(--surface); border: 1px solid var(--line); }
+:root[data-theme="light"] .tile { border-color: transparent; }
+.tile-label { font-size: 13px; color: var(--muted); }
+.tile .num { font-size: 40px; padding-block: 2px; }
+.tile .num small, .night-figure .num small { font-family: var(--sans); font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.tile-note { font-size: 13px; color: var(--ink); }
+.tile-note[data-tone="good"] { color: var(--easy); }
+.tile-note[data-tone="watch"] { color: var(--amber); }
+.tile-sub { font-size: 13px; color: var(--muted); }
+
+/* ── Load: fitness minus fatigue equals form ──────────────────────────── */
+.balance { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr); grid-template-rows: auto auto auto; column-gap: 8px; max-width: 520px; }
+.balance-term { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; min-width: 0; }
+.balance-name { font-size: 14px; color: var(--muted); }
+.balance-term .num { font-size: clamp(46px, 14vw, 84px); padding-block: 4px 2px; }
+.balance-hint { font-size: 13px; color: var(--faint); }
+.balance-op { grid-row: 2; align-self: center; font-family: var(--display); font-weight: 500; font-size: clamp(26px, 7vw, 40px); line-height: 1; color: var(--faint); }
+.balance-term.is-result .balance-name { color: var(--ink); font-weight: 500; }
+
+.form-gauge { display: grid; gap: 6px; max-width: 520px; padding-top: 6px; }
+.form-gauge-track { position: relative; display: flex; gap: 3px; height: 12px; }
+.form-gauge-track i { display: block; min-width: 0; border-radius: 4px; background: var(--bg-2); }
+.form-gauge-track i:first-child { border-radius: 999px 4px 4px 999px; }
+.form-gauge-track i:nth-last-child(2) { border-radius: 4px 999px 999px 4px; }
+.form-gauge-track i.is-here { background: color-mix(in srgb, var(--effort, var(--brand)) 48%, var(--bg-2)); }
+.form-gauge-track b { position: absolute; top: -6px; width: 6px; height: 24px; margin-left: -3px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 3px var(--surface); }
+.form-gauge-names { display: flex; gap: 3px; font-size: 13px; color: var(--faint); }
+.form-gauge-names span { min-width: 0; padding-top: 6px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.form-gauge-names span.is-here { color: var(--ink); font-weight: 500; }
+
+/* ── Fitness: race predictions and the target ladder ──────────────────── */
+.hero-figure.race-figure .num { font-size: clamp(64px, 20vw, 120px); }
+.race-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 420px; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.race-set div { min-width: 0; }
+.race-set dt { font-size: 13px; color: var(--muted); }
+.race-set dd { margin: 2px 0 0; font-size: 26px; }
+
+.goal-rows { list-style: none; margin: 0; padding: 0; }
+.goal-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.goal-row:first-child { border-top: 0; padding-top: 0; }
+.goal-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; }
+.goal-name { min-width: 0; color: var(--muted); }
+.goal-row.is-predicted .goal-name { color: var(--ink); font-weight: 500; }
+.goal-gap { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+.goal-gap[data-tone="good"] { color: var(--easy); }
+.goal-gap[data-tone="watch"] { color: var(--amber); }
+.goal-row-body { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 2px; }
+.goal-row-body .num { font-size: 28px; }
+.goal-track { position: relative; height: 28px; margin-inline: 8px; }
+.goal-track::before { content: ""; position: absolute; inset: 50% -8px auto; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--line); }
+.goal-span { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: var(--line-strong); }
+.goal-span[data-tone="good"] { background: color-mix(in srgb, var(--easy) 45%, transparent); }
+.goal-span[data-tone="watch"] { background: color-mix(in srgb, var(--amber) 45%, transparent); }
+.goal-pred { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--brand); }
+.goal-row.is-predicted .goal-pred { width: 16px; height: 16px; margin: -8px 0 0 -8px; box-shadow: 0 0 0 5px var(--brand-wash); }
+.goal-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--bg); border: 3px solid var(--ink); }
+.goal-axis { display: flex; justify-content: space-between; padding-left: 108px; font-size: 13px; color: var(--faint); }
+.goal-scale .chart-more { margin-top: 8px; }
+
+/* ── Recovery: last night ─────────────────────────────────────────────── */
+.night-figures { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 32px; }
+.night-figure { display: grid; gap: 4px; margin: 0; }
+.night-figure .num { font-size: clamp(60px, 18vw, 104px); }
+.night-figure .num small { font-size: 0.34em; font-family: var(--display); font-weight: 500; margin-left: 2px; }
+.night-unit { font-size: 14px; color: var(--muted); }
+.insight .stages { height: 12px; gap: 3px; margin: 6px 0 0; max-width: 520px; background: transparent; border-radius: 0; overflow: visible; }
+.insight .stages i { border-radius: 4px; min-width: 0; }
+.insight .stages i:first-child { border-radius: 999px 4px 4px 999px; }
+.insight .stages i:last-child { border-radius: 4px 999px 999px 4px; }
+.stage-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 520px; margin: 0; padding: 0; list-style: none; }
+.stage-list li { position: relative; min-width: 0; padding-left: 16px; }
+.stage-mark { position: absolute; left: 0; top: 6px; width: 10px; height: 10px; border-radius: 3px; }
+.stage-mark.deep { background: var(--chart-blue); }
+.stage-mark.rem { background: var(--brand); }
+.stage-mark.light { background: var(--chart-neutral); }
+.stage-mark.awake { background: var(--amber); }
+.stage-name { display: block; font-size: 13px; color: var(--muted); }
+.stage-time { display: block; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── Charts: one family ───────────────────────────────────────────────── */
+.chart-card.fig { margin: 0; padding: 0; min-width: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.chart-grid { gap: 32px 28px; }
+.fig-title { margin: 0; font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.2; }
+.fig .chart-summary { margin: 4px 0 0; max-width: 60ch; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.fig-key { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.fig-key li { display: inline-block; margin-right: 16px; white-space: nowrap; }
+.fig-key li.fig-unit { margin-right: 0; color: var(--faint); }
+.key-mark { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.key-mark.is-line { width: 14px; height: 3px; border-radius: 2px; }
+.key-mark.is-bar { width: 10px; height: 10px; border-radius: 3px; }
+.key-mark.is-band { width: 14px; height: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line); }
+.fig .chart-box { height: 220px; margin-top: 10px; }
+.fig .chart-box.short { height: 170px; }
+.fig .chart-box.strip { height: 124px; margin-top: 4px; }
+.fig-strip-label { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.fig .empty { padding: 20px 0; color: var(--muted); font-size: 14px; }
+@media (min-width: 761px) {
+  .fig .chart-box { height: 260px; }
+  .fig .chart-box.strip { height: 140px; }
+}
+.chart-box .recharts-text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.chart-box .recharts-surface { overflow: visible; }
+
+.chart-more { margin-top: 2px; color: var(--muted); font-size: 14px; }
+.chart-more > summary { min-height: 44px; padding: 12px 0; font-size: 14px; color: var(--muted); }
+.chart-more > summary:hover { color: var(--ink); }
+.chart-more p { margin: 0 0 12px; max-width: 68ch; line-height: 1.5; }
+.chart-more .chart-table-scroll { margin-bottom: 8px; border-top: 1px solid var(--line); }
+.chart-more th, .chart-more td { text-align: left; font-size: 13px; }
+.chart-more td { color: var(--ink); }
+
+.tip { min-width: 132px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: var(--ink); border-width: 1px; border-style: solid; }
+.tip-label { margin: 0 0 4px; color: var(--muted); }
+.tip-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.tip-row + .tip-row { margin-top: 2px; }
+.tip-row .swatch { width: 10px; height: 10px; margin: 0; border-radius: 3px; }
+.tip-row span { color: var(--muted); }
+.tip-row strong { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Range switch: a segmented control with full-height touch targets. */
+.chart-range { display: flex; flex-wrap: nowrap; gap: 2px; width: 100%; max-width: 420px; margin: 0 0 24px; padding: 4px; border-radius: 14px; background: var(--bg-2); }
+.chart-range button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 15px; font-weight: 500; white-space: nowrap; }
+.chart-range button:hover { color: var(--ink); }
+.chart-range button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px var(--line-strong); }
+
+/* ── Mileage and VO2 max, as shown under Trends on Today ──────────────── */
+.mileage-panel { margin: 4px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.mileage-panel .mileage-grid { gap: 16px; }
+.mileage-panel .mileage-metric, .mileage-panel .mileage-metric:first-child, .mileage-panel .mileage-metric:last-child { padding: 0; border: 0; }
+.mileage-metric h3 { margin: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--muted); }
+.mileage-panel .mileage-metric .metric-value { margin: 4px 0; font: inherit; }
+.mileage-panel .metric-value .num { font: 600 44px/0.95 var(--display); color: var(--ink); }
+.mileage-panel .metric-value span:not(.num) { font: 400 15px/1 var(--sans); color: var(--muted); }
+.mileage-panel .metric-detail { font-size: 13px; color: var(--muted); }
+.trends .chart-section { margin: 28px 0; }
+.vo2-trend .vo2-latest { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.vo2-trend .vo2-latest .num { font-size: 44px; color: var(--ink); margin-right: 4px; }
+@media (min-width: 761px) {
+  .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

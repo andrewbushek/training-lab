@@ -1,0 +1,102 @@
+{
+  "crissy-field": [
+    {
+      "id": "crissy-field-path",
+      "subject": "Crissy Field",
+      "title": "Golden Gate Bridge 2011",
+      "author": "Jeff Denberg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_2011.jpg",
+      "focus": "42% 48%"
+    },
+    {
+      "id": "crissy-field-marsh",
+      "subject": "Crissy Field",
+      "title": "Golden Gate Bridge Crissy field marsh ＠ 冬霧の 晴れて水天 ターコイズ - panoramio",
+      "author": "Yoshio Kohara",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_Crissy_field_marsh_＠_冬霧の_晴れて水天_ターコイズ_-_panoramio.jpg",
+      "focus": "38% 42%"
+    }
+  ],
+  "golden-gate-park": [
+    {
+      "id": "golden-gate-park-mist",
+      "subject": "Golden Gate Park",
+      "title": "140 SFP1280726",
+      "author": "Robert Hösle",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:140_SFP1280726.jpg",
+      "focus": "30% 55%"
+    },
+    {
+      "id": "golden-gate-park-evening",
+      "subject": "Golden Gate Park",
+      "title": "Golden Gate Park (3617486491)",
+      "author": "Francisco Anzola",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Park_(3617486491).jpg",
+      "focus": "45% 52%"
+    }
+  ],
+  "ocean-beach": [
+    {
+      "id": "ocean-beach-dusk",
+      "subject": "Ocean Beach",
+      "title": "Grow Old With Me (33267119)",
+      "author": "Chang Liu",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Grow_Old_With_Me_(33267119).jpeg",
+      "focus": "50% 60%"
+    }
+  ],
+  "marin-headlands": [
+    {
+      "id": "conzelman-road",
+      "subject": "Conzelman Road",
+      "title": "Conzieman Road - panoramio",
+      "author": "verygreen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Conzieman_Road_-_panoramio.jpg",
+      "focus": "55% 45%"
+    },
+    {
+      "id": "marin-headlands-coast",
+      "subject": "Marin Headlands",
+      "title": "Golden Gate National Recreation Area GOGA8090",
+      "author": "National Park Service",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_National_Recreation_Area_GOGA8090.jpg",
+      "focus": "40% 45%"
+    }
+  ],
+  "san-francisco": [
+    {
+      "id": "golden-gate-bridge-runner",
+      "subject": "Golden Gate Bridge",
+      "title": "The Golden Gate Bridge from Crissy Field (40930793693)",
+      "author": "Mike McBey",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Golden_Gate_Bridge_from_Crissy_Field_(40930793693).jpg",
+      "focus": "58% 55%"
+    },
+    {
+      "id": "embarcadero-fog",
+      "subject": "The Embarcadero",
+      "title": "Foggy Day in San Francisco (4425995463)",
+      "author": "Daniel Ramirez",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Foggy_Day_in_San_Francisco_(4425995463).jpg",
+      "focus": "70% 65%"
+    }
+  ]
+}

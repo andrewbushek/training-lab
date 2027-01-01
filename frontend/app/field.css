@@ -1,0 +1,1255 @@
+@import "../components/daily-coach.css";
+/* Neutral surfaces and a single high-contrast signal. Reuse the packaged
+   DM Sans text face and Barlow Condensed tabular figures across views. */
+:root,
+:root[data-theme="light"] {
+  --bg: #fcfcfa;
+  --surface: #fff;
+  --surface-2: #f5f5f3;
+  --bg-2: #eeefed;
+  --ink: #14171a;
+  --paper: var(--ink);
+  --muted: #49525a;
+  --faint: #5a6268;
+  --line: #dadcdb;
+  --line-strong: #a7abae;
+  --control-line: #757e84;
+  --brand: #191d21;
+  --on-brand: #fff;
+  --brand-wash: #edeff0;
+  --signal: #b32d26;
+  --change-bg: #fbefeb;
+  --easy: #5e6f7c;
+  --long: #192027;
+  --hard: var(--signal);
+  --strength: #444b52;
+  --rest: #5e666c;
+  --mist: var(--surface-2);
+  --sky: var(--surface);
+  --amber: var(--signal);
+  --danger: #a61c1c;
+  --focus: var(--signal);
+}
+:root[data-theme="dark"] {
+  --bg: #121518;
+  --surface: #191d21;
+  --surface-2: #23292d;
+  --bg-2: #2a2f33;
+  --ink: #fafafa;
+  --muted: #c9ced1;
+  --faint: #aeb8be;
+  --line: #363e42;
+  --line-strong: #616c74;
+  --control-line: #828e95;
+  --brand: #f5f5f2;
+  --on-brand: #121518;
+  --brand-wash: #2c3236;
+  --signal: #ff9485;
+  --change-bg: #3b2524;
+  --easy: #9cabb5;
+  --long: #fff;
+  --hard: var(--signal);
+  --strength: #dadbdd;
+  --rest: #b6bbbd;
+  --amber: var(--signal);
+  --danger: #ffa79d;
+  --focus: var(--signal);
+}
+.shell .page,
+.shell .top,
+.dc-sheet {
+  font-family: var(--sans);
+}
+.shell .top .mark-glyph {
+  background: transparent;
+  color: var(--ink);
+  width: 28px;
+  border-radius: 0;
+  transform: none;
+}
+.shell .top .mark-glyph svg {
+  width: 100%;
+  height: auto;
+}
+.shell .top .mark {
+  gap: 9px;
+}
+.shell .top {
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.shell .page .status-line:not(:empty) {
+  font-size: 0.8rem;
+  margin-block: 4px;
+}
+.shell .status-dot {
+  color: var(--muted);
+}
+.shell .top .status-dot[data-state="sample"]:before {
+  background: var(--muted);
+}
+.shell .nav a.active {
+  background: var(--brand-wash);
+  border-radius: 5px;
+}
+.shell .tabbar {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.shell .tabbar a:is(.active, .tab-coach.active) {
+  background: none;
+  color: var(--signal);
+  border-radius: 0;
+  box-shadow: 0 -3px var(--signal);
+}
+.shell .tabbar a.tab-coach .nav-icon,
+.shell .tabbar a.tab-coach.active .nav-icon {
+  background: none;
+  color: currentColor;
+  border-radius: 0;
+}
+.shell .tabbar a:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.shell .btn,
+.shell .btn-ghost,
+.dc-sheet .btn,
+.dc-sheet .btn-ghost,
+.shell .dc-workout summary {
+  border-radius: 6px;
+  font-size: 0.96rem;
+}
+.shell :is(.btn, .btn-ghost),
+.dc-sheet :is(.btn, .btn-ghost) {
+  min-height: 48px;
+}
+.shell .btn svg,
+.dc-sheet .btn svg {
+  flex: none;
+}
+.shell .section-head h2,
+.shell .week-head h2 {
+  font-size: 1.36rem;
+}
+.shell .today {
+  gap: 18px 32px;
+}
+.shell .today-top h1,
+.shell .page .planning h1 {
+  font-size: 1.75rem;
+}
+.shell .week-head a {
+  font: 700 1.15rem/1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.005em;
+}
+.shell .page .week-total .num,
+.shell .page .schedule-figure .num {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.shell .top .mark-name {
+  white-space: nowrap;
+}
+.shell .coach-links .dc-launch {
+  border-radius: 5px;
+  background: var(--brand-wash);
+  font-size: 0.96rem;
+}
+.shell .coach-links a {
+  min-height: 44px;
+}
+.shell .coach-empty h1 {
+  font-size: clamp(1.85rem, 7vw, 2.5rem);
+  line-height: 1.08;
+}
+.shell .coach-empty {
+  padding-top: 12px;
+}
+.shell .coach-composer {
+  background: var(--bg);
+}
+.shell .today .vitals {
+  background: transparent;
+  gap: 0;
+  border-block: 1px solid var(--line);
+}
+.shell .today .vital {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 10px;
+}
+.shell .today .vital strong {
+  font: 700 2.12rem/1.05 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.shell .page .log-row {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.shell .planning .plan-week-switch {
+  padding: 4px;
+  background: var(--bg-2);
+  border-radius: 6px;
+}
+.shell .planning .plan-week-switch button {
+  min-height: 44px;
+  border-radius: 5px;
+}
+.shell .planning .plan-week-switch button[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.shell .planning .schedule-day {
+  border-radius: 0;
+  border: 0;
+  border-block-end: 1px solid var(--line);
+  box-shadow: none;
+  background: transparent;
+}
+.shell .planning .schedule-day[open] {
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.shell .planning .schedule-day .schedule-details {
+  padding-top: 5px;
+}
+.shell .page :is(.schedule-day, .card) h3 {
+  font-family: var(--sans);
+}
+.shell .page :is(.card, .insight-card) {
+  border-radius: 8px;
+  box-shadow: none;
+}
+@media (max-width: 365px) {
+  .shell .top .mark-name {
+    font-size: min(1.035rem, 5.3vw);
+  }
+  .shell .top {
+    gap: 6px;
+  }
+  .shell .head-actions {
+    gap: 5px;
+  }
+  .shell .head-actions .status-dot {
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .shell .head-actions .status-dot:before,
+  .shell .header-more {
+    flex-shrink: 0;
+  }
+  .shell .mark-glyph {
+    width: 26px;
+    height: 26px;
+  }
+  .shell .top .mark {
+    gap: 5px;
+  }
+  .shell .tabbar a,
+  .shell .tabbar a.tab-coach {
+    flex: 1 1 auto;
+    min-width: 44px;
+  }
+}
+@media (min-width: 900px) {
+  .shell .page .today:has(.dc-brief) {
+    grid-template-rows: auto auto 1fr;
+    row-gap: 20px;
+  }
+  .shell .page .today > .week-glance {
+    align-self: start;
+  }
+}
+
+/* Compare distance to the saved run, leaving the complete workout name visible. */
+.dc-brief .dc-scene {
+  padding: 8px 0 0;
+}
+.dc-date {
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 12px;
+  gap: 4px;
+}
+.dc-date time {
+  font: 700 1rem/1.35 var(--sans);
+  color: var(--ink);
+  letter-spacing: -0.025em;
+}
+.dc-date span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.dc-date svg {
+  color: var(--muted);
+}
+.fg-run {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 0 16px;
+}
+.fg-type {
+  min-width: 0;
+}
+.shell .page .dc-brief h1 {
+  font: 700 clamp(1.65rem, 8.36cqw, 2.45rem)/1.1 var(--sans);
+  letter-spacing: -0.035em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.dc-brief .dc-delta {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.dc-brief .dc-figure {
+  font: 700 min(22.5cqw, 6.25rem)/0.96 var(--display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin: 0;
+  word-spacing: -0.035em;
+}
+.dc-brief .dc-figure span {
+  font: 700 0.32em/1 var(--sans);
+  letter-spacing: -0.035em;
+}
+.fg-run[data-long] {
+  flex-wrap: wrap;
+  padding-top: 16px;
+}
+.fg-run[data-long] .dc-figure {
+  font-size: min(19.25cqw, 5.5rem);
+}
+.dc-scale {
+  position: relative;
+  padding-bottom: 1.7rem;
+  margin-bottom: 5px;
+}
+.dc-rail {
+  height: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--line) 0 2px,
+    transparent 2px 5px
+  );
+  position: relative;
+}
+.dc-rail > div {
+  background: var(--ink);
+  height: 100%;
+  position: relative;
+}
+.dc-instrument[data-effort="hard"] .dc-rail > div {
+  background: var(--signal);
+}
+.dc-rail > div:after,
+.dc-rail i {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  right: 0;
+  width: 3px;
+  background: var(--signal);
+}
+.dc-rail i {
+  width: 2px;
+  background: var(--bg);
+}
+.dc-scale span {
+  position: absolute;
+  top: 0;
+  color: var(--muted);
+  font: 700 0.88rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  padding-top: 18px;
+  transform: translateX(-50%);
+}
+.dc-scale span:not(:last-child):not(:nth-child(2)):before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 12px;
+  width: 2px;
+  background: var(--bg);
+}
+.dc-scale span:nth-child(2) {
+  transform: none;
+}
+.dc-scale span:last-child {
+  right: 0;
+  transform: none;
+}
+.dc-facts {
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  margin: 0;
+  gap: 12px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.dc-facts > div + div {
+  padding-left: 12px;
+}
+.dc-facts span,
+.dc-label,
+.dc-summary > div > span,
+.fg-switch strong,
+.dc-next {
+  font: 700 0.72rem/1.35 var(--sans);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.dc-facts strong {
+  line-height: 1.3;
+  margin-top: 4px;
+  font-size: 1rem;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+.dc-note {
+  margin: 16px 0;
+}
+.dc-note > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 9px;
+  align-items: baseline;
+}
+.dc-note p {
+  grid-column: 1/-1;
+  grid-row: 2;
+  font-size: 0.985rem;
+  line-height: 1.42;
+  margin: 0;
+}
+.dc-note strong {
+  color: var(--signal);
+  font: 700 1.04rem/1.3 var(--sans);
+  letter-spacing: -0.025em;
+}
+.dc-note .dc-sync {
+  font-size: 0.8rem;
+  text-align: right;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.dc-note .dc-sync[data-stale="true"] {
+  grid-column: 1/-1;
+  text-align: left;
+  text-wrap: pretty;
+}
+.dc-links {
+  margin: 0;
+  gap: 8px;
+}
+.dc-links > .btn {
+  justify-content: space-between;
+  padding-inline: 16px;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.shell .dc-workout summary,
+.shell .dc-links .btn {
+  padding-inline: 12px;
+}
+.shell .dc-workout summary {
+  font-weight: bold;
+}
+.dc-workout[open] > div {
+  border-inline-start: 2px solid var(--signal);
+  padding-left: 14px;
+}
+@container (max-width:330px) {
+  .dc-brief .dc-date time {
+    font-size: 0.96rem;
+  }
+  .dc-brief .dc-date span {
+    font-size: 0.8rem;
+  }
+  .dc-brief .dc-figure {
+    font-size: 21.5cqw;
+  }
+  .dc-brief .dc-facts strong {
+    font-size: 0.91rem;
+  }
+  .dc-note > div {
+    column-gap: 5px;
+  }
+  .dc-note .dc-sync {
+    font-size: 0.76rem;
+  }
+  .dc-note p {
+    font-size: 0.9rem;
+  }
+  .dc-brief .dc-links .btn,
+  .shell .dc-workout summary {
+    font-size: 0.87rem;
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 700px) and (max-width: 480px) {
+  .shell .page .dc-brief h1 {
+    font-size: 1.45rem;
+  }
+  .dc-brief .dc-scene {
+    padding-top: 1px;
+  }
+  .dc-date {
+    padding-bottom: 6px;
+  }
+  .fg-run {
+    padding: 4px 0 15px;
+  }
+  .dc-facts {
+    padding-block: 8px;
+  }
+  .dc-note {
+    margin-block: 11px;
+  }
+  .dc-scale {
+    margin-bottom: 2px;
+  }
+  .dc-brief .dc-links .btn,
+  .dc-brief .dc-workout summary {
+    min-height: 44px;
+  }
+}
+
+/* Match the available measure as text grows. */
+@container (max-width:19.6rem) {
+  .dc-facts {
+    grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+    gap: 8px;
+  }
+  .dc-facts > div + div {
+    padding-left: 9px;
+  }
+  .dc-brief .dc-workout:not([open]) {
+    flex: 1 0 auto;
+  }
+  .dc-brief .dc-links .btn svg {
+    display: none;
+  }
+  .dc-brief .dc-links .btn {
+    justify-content: center;
+  }
+}
+@container (max-width:17.8rem) {
+  .dc-brief .fg-run {
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+  }
+  .dc-brief .fg-run .dc-figure {
+    font-size: min(19.25cqw, 5.5rem);
+  }
+  .dc-note > div {
+    grid-template-columns: 1fr;
+  }
+  .dc-note .dc-sync {
+    grid-row: 3;
+    text-align: left;
+  }
+  .dc-brief .dc-links .btn {
+    padding-inline: 8px;
+  }
+}
+@container (max-width:16rem) {
+  .dc-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dc-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dc-facts > div + div {
+    border: 0;
+    padding-left: 0;
+  }
+  .dc-facts strong {
+    margin: 0;
+    text-align: right;
+  }
+  .dc-facts span {
+    flex-shrink: 0;
+  }
+  .dc-brief .dc-links .btn {
+    width: 100%;
+  }
+}
+/* One bar per day, aligned to a shared baseline. Each column owns the full height of the tap target. */
+.fg-line .lane-lift {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 20px;
+  height: 3px;
+  border-radius: 4px;
+}
+.fg-line .lane-lift.is-on {
+  background: var(--strength);
+}
+.shell .week-glance .effort-key {
+  margin: 2px 0 0;
+  justify-content: space-between;
+  gap: 5px 10px;
+  font-size: 0.8rem;
+}
+.shell .week-glance .week-head {
+  margin-bottom: 5px;
+}
+.fg-chart {
+  min-width: 0;
+}
+.fg-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  color: var(--muted);
+}
+.fg-switch button {
+  cursor: pointer;
+  border: none;
+  min-height: 44px;
+  background: none;
+  color: var(--brand);
+  font: bold 0.9rem var(--sans);
+  padding: 0 2px;
+}
+.fg-switch button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.fg-switch button span {
+  margin-left: 4px;
+}
+.fg-switch > span {
+  font-size: 0.88rem;
+}
+.fg-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline: -5px;
+}
+.fg-track {
+  pointer-events: none;
+  position: absolute;
+  top: 22px;
+  height: 64px;
+  z-index: 1;
+  inset-inline: 0;
+}
+.fg-track svg {
+  overflow: visible;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fg-line button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  height: 114px;
+  min-width: 0;
+  margin: 0 1px;
+  padding: 3px 0;
+  border: none;
+  border-radius: 4px;
+  color: var(--ink);
+  background: transparent;
+  font: 700 0.84rem/1.2 var(--sans);
+}
+.fg-line button span {
+  font: 400 0.84rem/1.3 var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+.fg-line button b {
+  font: 700 1.075rem/1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.fg-line button[data-effort="rest"] b {
+  font: 700 0.84rem/1.4 var(--sans);
+  letter-spacing: -0.015em;
+}
+.fg-line:before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 38px;
+  height: 47px;
+  inset-inline: 4px;
+  border-block: 1px solid var(--line);
+}
+.fg-line button i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 28px;
+  width: 52%;
+  background: var(--effort, var(--rest));
+}
+.fg-line button i[data-gap] {
+  width: 42%;
+  border-bottom: 2px dashed var(--muted);
+}
+.fg-line button em {
+  font: 700 0.7rem/1 var(--sans);
+  margin-left: 1px;
+}
+.fg-line button[data-current] {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.fg-line button[data-current] span {
+  font-weight: bold;
+  color: var(--brand);
+}
+.fg-line button[data-change] {
+  background: color-mix(in srgb, var(--signal) 8%, transparent);
+}
+.fg-line button[data-change] :is(b, span) {
+  color: var(--signal);
+  font-weight: bold;
+}
+.fg-line button[data-change] b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shell .week-glance .effort-key i {
+  border-radius: 1px;
+}
+.shell .week-glance .effort-key [data-effort="strength"] i {
+  height: 3px;
+  width: 12px;
+}
+.fg-line button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.fg-detail {
+  font-size: 0.9rem;
+  padding: 10px 12px;
+  background: var(--brand-wash);
+  border-radius: 4px;
+  margin: 10px 0 4px;
+  overflow-wrap: anywhere;
+}
+.fg-detail span {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+:is(
+  .fg-line button,
+  .fg-switch button,
+  .dc-close,
+  .dc-choices button,
+  .dc-unit,
+  .dc-evidence summary,
+  .dc-links a,
+  .dc-workout summary,
+  .dc-buttons > *,
+  .dc-action > a
+):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  z-index: 1;
+}
+@media (hover: hover) {
+  .fg-line button:hover,
+  .dc-choices button[aria-pressed="false"]:hover {
+    box-shadow: inset 0 0 0 1px var(--brand);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fg-swap {
+    stroke-dasharray: 100;
+    animation: fg-arc 0.43s ease-out both;
+  }
+  .dc-choices button svg {
+    transition: transform 0.16s ease-out;
+  }
+  .dc-choices button:active svg {
+    transform: translateY(2px) scale(0.94);
+  }
+}
+@keyframes fg-arc {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 365px) {
+  .fg-line {
+    margin-inline: -8px;
+  }
+  .fg-line button {
+    font-size: 0.79rem;
+  }
+  .fg-switch strong {
+    font-size: 0.69rem;
+  }
+  .fg-switch button {
+    font-size: 0.84rem;
+  }
+}
+
+/* Use the same numbers, schedule and choice controls inside the dialog. */
+dialog.dc-sheet {
+  width: min(100%, 548px);
+  max-height: 96dvh;
+  background: var(--bg);
+  border-radius: 10px;
+  scroll-padding-block: 78px 145px;
+}
+.dc-sheet .dc-head {
+  padding-block: 9px;
+}
+.dc-head h1 {
+  font-size: 1.4rem;
+  letter-spacing: -0.035em;
+}
+.dc-head h1 span,
+.dc-intro .dc-sync,
+.dc-intro .dc-start {
+  color: var(--muted);
+}
+.dc-sheet .dc-intro {
+  padding-block: 18px;
+}
+.dc-intro .dc-label,
+.dc-intro .dc-sync[data-stale="true"] {
+  color: var(--signal);
+}
+.dc-intro .dc-label {
+  font-size: 0.74rem;
+}
+.dc-intro h2 {
+  font: 700 clamp(1.48rem, 6.95vw, 2.08rem)/1.12 var(--sans);
+  letter-spacing: -0.035em;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+  overflow-wrap: anywhere;
+}
+.dc-intro h2 span {
+  font: 700 1.72em/0.97 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+.dc-sheet .dc-intro p {
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+.dc-sheet .dc-missed {
+  margin: 6px 0 12px;
+  background: var(--brand-wash);
+  border-radius: 4px;
+}
+.dc-sheet .dc-evidence {
+  border-top: 1px solid var(--line);
+}
+.dc-sheet .dc-choose {
+  margin: 8px 0;
+}
+.dc-sheet .dc-unit {
+  flex: none;
+  white-space: nowrap;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding-inline: 12px;
+}
+.dc-sheet .dc-choose h3 {
+  font-size: 1.25rem;
+}
+.dc-sheet .dc-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+.dc-choices button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 2px;
+  background: var(--surface);
+  border-radius: 0;
+  border: 1px solid var(--control-line);
+  min-width: 0;
+}
+.dc-choices button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.dc-choices button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.dc-choices button + button {
+  margin-inline-start: -1px;
+}
+.dc-choices button[aria-pressed="true"] {
+  color: var(--on-brand);
+  background: var(--brand);
+  border-color: var(--brand);
+  box-shadow: none;
+}
+.dc-choices button[aria-pressed="true"] svg {
+  color: var(--on-brand);
+}
+.dc-choices button strong {
+  font: 700 1.075rem/1.15 var(--sans);
+  letter-spacing: -0.025em;
+}
+.dc-choices button b {
+  font: 400 0.935rem/1.28 var(--sans);
+  letter-spacing: -0.01em;
+}
+.dc-choices button[data-distance] b {
+  font: 700 1.1rem/1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.dc-choices button :is(small, .fg-desc) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dc-sheet .fg-chart {
+  margin-top: 12px;
+  padding-top: 3px;
+  border-top: 1px solid var(--line);
+}
+.dc-sheet .dc-action {
+  margin-top: 10px;
+  z-index: 1;
+}
+.dc-action .dc-description {
+  color: var(--ink);
+  font-size: 0.94rem;
+}
+.dc-sheet .dc-action .btn {
+  justify-content: space-between;
+  padding-inline: 18px;
+}
+@media (max-width: 560px) {
+  dialog.dc-sheet {
+    border-radius: 0;
+    max-height: 100dvh;
+    height: 100dvh;
+    inset: 0;
+  }
+  .dc-sheet .dc-head {
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+}
+@media (max-height: 700px) {
+  dialog.dc-sheet {
+    scroll-padding-block: 10px;
+  }
+  .dc-sheet .dc-choose {
+    margin: 4px 0;
+  }
+  .dc-sheet .dc-head {
+    padding-block: 4px;
+  }
+  .dc-sheet .dc-intro {
+    padding-block: 4px 10px;
+  }
+  .dc-intro h2 {
+    margin-block: 4px;
+  }
+  .dc-sheet .dc-intro p {
+    font-size: 0.9rem;
+  }
+  .dc-sheet .dc-choices button {
+    padding-block: 7px;
+    gap: 2px;
+  }
+  .dc-sheet .fg-chart {
+    margin-top: 8px;
+    padding-top: 1px;
+  }
+}
+@media (max-width: 365px) {
+  .dc-choices button strong {
+    font-size: 1rem;
+  }
+  .dc-choices button b {
+    font-size: 0.86rem;
+  }
+  .dc-sheet .dc-choose h3 {
+    font-size: 1.2rem;
+  }
+}
+
+/* If yesterday needs confirmation, budget room for the inspected swap as well.
+   Keep the controls at full hit size and let larger type scroll naturally. */
+@media (min-height: 701px) {
+  .dc-sheet:has(.dc-missed) .dc-head {
+    padding-block: max(5px, env(safe-area-inset-top)) 5px;
+  }
+  .dc-sheet:has(.dc-missed) .dc-intro {
+    padding-block: 9px;
+  }
+  .dc-sheet:has(.dc-missed) .dc-intro h2 {
+    margin-block: 4px 6px;
+  }
+  .dc-sheet .dc-missed {
+    padding-block: 8px;
+    margin-block: 4px 8px;
+  }
+  .dc-sheet:has(.dc-missed) .dc-choose {
+    margin-block: 4px;
+  }
+  .dc-sheet:has(.dc-missed) .dc-choices button {
+    padding-block: 8px;
+  }
+  .dc-sheet:has(.dc-missed) .fg-chart {
+    margin-top: 8px;
+  }
+  .dc-sheet:has(.dc-missed) .dc-action {
+    margin-top: 4px;
+  }
+}
+/* One comparison table. Changed rows retain the prior session in text. */
+.dc-preview .dc-row h1 {
+  font-size: 1.85rem;
+  line-height: 1.1;
+}
+.dc-preview .dc-summary {
+  align-items: center;
+  border-radius: 0;
+  padding: 16px 0;
+  gap: 12px 6px;
+  background: transparent;
+  color: var(--ink);
+  margin: 14px 0 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.dc-preview .dc-summary > div > span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.055em;
+  display: block;
+}
+.dc-preview .dc-summary strong {
+  font: 700 1.275rem/1.3 var(--sans);
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  margin-top: 6px;
+}
+.dc-preview .dc-total strong {
+  font: 700 2.05rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.dc-preview .dc-total strong span,
+.dc-preview .dc-total del {
+  color: var(--muted);
+  font: 700 1.14rem/1.1 var(--display);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.dc-preview .dc-total strong span[aria-hidden] {
+  font: 400 1rem/1 var(--sans);
+  vertical-align: 0.1em;
+  margin-inline: 2px;
+}
+.dc-list li {
+  --fg-day: 57px;
+}
+.dc-list .dc-entry {
+  grid-template-columns: var(--fg-day) minmax(0, 1fr);
+  min-height: 47px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+  position: relative;
+}
+.dc-list .dc-changed .dc-entry {
+  padding: 11px 8px;
+  margin-inline: -8px;
+  background: var(--change-bg);
+  border-radius: 0;
+  box-shadow: inset 3px 0 var(--signal);
+}
+.dc-list .dc-entry time {
+  font: 400 0.9rem/1.2 var(--sans);
+  letter-spacing: -0.018em;
+}
+.dc-list .dc-changed .dc-entry time {
+  color: var(--signal);
+  font-weight: 700;
+}
+.dc-list .dc-entry .dc-new i {
+  height: 14px;
+  width: 4px;
+  margin-right: 4px;
+  border-radius: 0;
+}
+.dc-list [data-effort="rest"] .dc-entry .dc-new i {
+  height: 2px;
+}
+.dc-list .dc-new b {
+  font: 700 1.19rem/1.08 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.dc-list .dc-next {
+  padding: 8px 0 6px;
+  border-top: 0;
+  font-size: 0.73rem;
+}
+.dc-preview .dc-summary .dc-total {
+  margin-left: auto;
+}
+.dc-preview footer {
+  padding-top: 4px;
+}
+.dc-preview .dc-buttons a {
+  font-size: 0.89rem;
+}
+@media (max-width: 365px) {
+  .dc-preview .dc-row h1 {
+    font-size: 1.55rem;
+  }
+  .dc-preview .dc-summary {
+    padding: 10px 0;
+  }
+  .dc-preview .dc-summary strong {
+    font-size: 1.1rem;
+  }
+  .dc-preview .dc-summary > div > span {
+    font-size: 0.65rem;
+  }
+  .dc-preview .dc-total strong {
+    font-size: 1.5rem;
+  }
+  .dc-preview .dc-total del {
+    font-size: 0.95rem;
+  }
+  .dc-list .dc-new b {
+    font-size: 1.06rem;
+  }
+  .dc-list li {
+    --fg-day: 49px;
+  }
+  .dc-list .dc-entry time {
+    font-size: 0.825rem;
+  }
+}
+@media (max-height: 700px) {
+  .dc-list .dc-entry {
+    padding-block: 5px;
+    min-height: 32px;
+  }
+  .dc-list .dc-changed .dc-entry {
+    padding-block: 6px;
+  }
+  .dc-preview .dc-summary {
+    margin: 6px 0;
+  }
+  .dc-list .dc-next {
+    padding-block: 3px;
+  }
+  .dc-preview footer {
+    padding-top: 5px;
+  }
+}
+
+@media (min-width: 761px) {
+  .fg-line {
+    margin-inline: 0;
+  }
+}
+@media (max-height: 600px) and (max-width: 365px) {
+  .dc-preview .dc-summary {
+    padding-block: 8px;
+  }
+  .dc-preview .dc-list .dc-entry {
+    min-height: 29px;
+    padding-block: 4px;
+  }
+  .dc-preview .dc-list .dc-changed .dc-entry {
+    padding-block: 5px;
+  }
+  .dc-preview .dc-list .dc-next {
+    padding-block: 2px;
+  }
+  .dc-preview footer {
+    padding-top: 3px;
+    margin-top: 3px;
+  }
+}
+@media (forced-colors: active) {
+  .fg-line button i,
+  .dc-rail > div {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .dc-rail {
+    outline: 1px solid CanvasText;
+  }
+  .fg-line button[aria-pressed="true"],
+  .dc-choices button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .fg-track path[stroke] {
+    stroke: CanvasText;
+  }
+}
+.fg-line button,
+.fg-switch button {
+  -webkit-tap-highlight-color: transparent;
+}
+.fg-line button:active,
+.fg-switch button:active {
+  box-shadow: inset 0 0 0 2px var(--signal);
+}
+.shell .fg-chart [role="status"] {
+  scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+.dc-sheet:has(.fg-detail) .dc-action {
+  position: static;
+}
+.dc-sheet:has(.fg-detail) {
+  scroll-padding-bottom: 132px;
+}
+
+/* Preserve the contrast of secondary text during a touch. */
+.dc-evidence summary:active,
+.dc-workout summary:active {
+  opacity: 1;
+  background: var(--surface-2);
+}

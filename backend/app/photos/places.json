@@ -1,0 +1,11 @@
+{
+  "neighborhoods": [
+    {"id": "crissy-field", "name": "Crissy Field", "lat": 37.806, "lon": -122.458, "radiusKm": 2.2},
+    {"id": "golden-gate-park", "name": "Golden Gate Park", "lat": 37.77, "lon": -122.478, "radiusKm": 2.5},
+    {"id": "ocean-beach", "name": "Ocean Beach", "lat": 37.752, "lon": -122.509, "radiusKm": 2.2},
+    {"id": "marin-headlands", "name": "Marin Headlands", "lat": 37.829, "lon": -122.515, "radiusKm": 3.2}
+  ],
+  "cities": [
+    {"id": "san-francisco", "name": "San Francisco", "lat": 37.77, "lon": -122.435, "radiusKm": 12}
+  ]
+}
